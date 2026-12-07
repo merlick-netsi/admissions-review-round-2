@@ -83,12 +83,13 @@ a { color: var(--accent); }
 .btn:disabled { opacity: .5; cursor: default; }
 
 /* ---------- shell ---------- */
-#app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+#app { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
 header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); }
 header.bar .title { font: 600 17px/1.2 var(--serif); }
 header.bar .title span { display: block; font: 400 13px/1.3 var(--sans); color: var(--muted); }
 header.bar .spacer { flex: 1; }
-header.bar .who { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--c-who); color: var(--c-who-ink); }
+header.bar .who { font-size: 14px; color: var(--muted); padding-right: 6px; }
+header.bar .who b { color: var(--ink); font-weight: 700; }
 header.bar .who:empty { display: none; }
 .btn.loud { border: 0; font-weight: 600; padding: 8px 14px; font-size: 14px; }
 .btn.loud:hover { filter: brightness(1.08); }
@@ -98,7 +99,7 @@ header.bar .who:empty { display: none; }
 #menuBtn { display: none; }
 .banner { background: var(--warn-bg); color: var(--warn-ink); padding: 8px 20px; font-size: 14px; }
 
-.layout { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+.layout { display: grid; grid-template-columns: 300px 1fr; min-height: 0; overflow: hidden; }
 nav.index { border-right: 1px solid var(--rule); background: var(--surface); overflow-y: auto; min-height: 0; padding: 14px 0 24px; }
 .index .tools { padding: 0 16px 10px; }
 .index input[type=search] { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
@@ -116,12 +117,16 @@ nav.index { border-right: 1px solid var(--rule); background: var(--surface); ove
 .empty-list { padding: 6px 16px; color: var(--muted); font-size: 14px; }
 
 main { overflow-y: auto; min-height: 0; }
-.record { font-size: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; max-width: 1180px; padding: 28px 32px 80px; }
-.rec-head { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
+.record { font-size: 15px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; max-width: 1180px; padding: 28px 32px 80px; }
+.rec-head { grid-column: 1 / -1; padding-bottom: 4px; }
 .rec-nav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
-.rec-head h1 { font: 700 16px/1.4 var(--sans); margin: 0; color: var(--accent); }
+.rec-head h1 { font: 600 26px/1.2 var(--serif); margin: 0; color: var(--ink); letter-spacing: -0.005em; }
 .legal { color: var(--muted); margin-top: 2px; }
 .slate { display: inline-block; margin-top: 10px; font-weight: 600; }
+.jump { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; background: var(--paper); margin: -20px 0 -14px; padding: 10px 0; border-bottom: 1px solid var(--rule); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
+.jump a { flex: none; text-decoration: none; color: var(--ink); font-size: 13.5px; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); white-space: nowrap; }
+.jump a:hover { border-color: var(--accent); }
+.jump a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .highlights { margin-top: 12px; display: grid; gap: 6px; }
 .highlights div { background: var(--hl-bg); color: var(--hl-ink); padding: 8px 12px; border-radius: 6px; white-space: pre-line; }
 .highlights b { font-weight: 700; }
@@ -130,7 +135,7 @@ main { overflow-y: auto; min-height: 0; }
 .queue b { color: var(--ink); font-weight: 500; }
 
 .body section { margin-bottom: 30px; }
-.body h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 8px; }
+.body h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 8px; scroll-margin-top: 64px; }
 dl.facts { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 18px; margin: 0; }
 dl.facts dt { color: var(--muted); }
 dl.facts dd { margin: 0; white-space: pre-line; }
@@ -141,10 +146,10 @@ dl.facts dd { margin: 0; white-space: pre-line; }
 .refs { display: grid; gap: 8px; }
 .refs div b { font-weight: 600; }
 .refs div span { color: var(--muted); }
-.prose { font: 400 16px/1.65 var(--serif); max-width: 68ch; }
+.prose { font: 400 15px/1.65 var(--serif); max-width: 68ch; }
 .prose p { margin: 0 0 0.9em; }
 
-aside.notes { align-self: start; position: sticky; top: 20px; }
+aside.notes { align-self: start; position: sticky; top: 72px; }
 .notes-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
 .notes-card h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 4px; }
 .notes-card p.help { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
@@ -162,8 +167,10 @@ aside.notes { align-self: start; position: sticky; top: 20px; }
 
 @media (max-width: 1000px) {
   .record { grid-template-columns: 1fr; gap: 20px; padding: 20px 18px 60px; }
-  aside.notes { position: static; order: -1; grid-row: 2; }
+  aside.notes { position: static; }
   .rec-head { grid-row: 1; }
+  .jump { grid-row: 2; }
+  aside.notes { grid-row: 3; }
 }
 @media (max-width: 760px) {
   #menuBtn { display: inline-block; }
@@ -212,8 +219,8 @@ aside.notes { align-self: start; position: sticky; top: 20px; }
       <button class="btn small" id="menuBtn" aria-controls="index" aria-expanded="false">Applicants</button>
       <div class="title" id="barTitle"></div>
       <div class="spacer"></div>
-      <button class="btn loud view hidden" id="viewAllBtn">View all applicants</button>
       <div class="who" id="who"></div>
+      <button class="btn loud view hidden" id="viewAllBtn">View all applicants</button>
       <button class="btn loud change hidden" id="changeBtn">Change name</button>
       <button class="btn loud export" id="exportBtn">Export notes</button>
       <button class="btn small" id="signoutBtn">Sign out</button>
@@ -251,9 +258,10 @@ const VIEW_ID = 'view-only';
 const norm = h => String(h).toLowerCase().replace(/[^a-z0-9#]/g, '');
 const SPEC = {
   highlight: [['Screening decision', 'Screening decisions', 'Screening result'], ['Flags', 'Flag']],
-  glance: [['Area of interest', 'Areas of interest'], 'Concentration', 'Program', 'US Citizenship Status', 'Citizenship (Primary)', 'Gender Identity',
-    'Most recent Employer', 'Applied to Network Sci Before?', 'When did you apply?', 'Roux faculty consideration', 'Masters Interest'],
-  faculty: [['NETS faculty mentor', 'NETS faculty mentors', 'NETS mentor'], 'Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted'],
+  glance: [['Area of interest', 'Areas of interest'], 'Concentration', 'Program', 'Applied to Network Sci Before?', 'When did you apply?',
+    'Masters Interest', 'Most recent Employer'],
+  identity: ['Gender Identity', 'US Citizenship Status', 'Citizenship (Primary)'],
+  faculty: [['NETS faculty mentor', 'NETS faculty mentors', 'NETS mentor', 'Network Science Faculty Mentor'], 'Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted', 'Roux faculty consideration'],
   courses: [['Relevant courses (count)', 'Relevant courses count', 'Relevant courses', '# relevant courses'],
     ['Math/Stats courses', 'Math/Stat courses', 'Math and stats courses'], ['Network/Epi courses', 'Network/Epidemiology courses', 'Network and epi courses']],
   cv: [['Languages (CV)', 'Languages'], ['Tools (CV)', 'Tools'], ['Network tools (CV)', 'Network tools'],
@@ -266,8 +274,8 @@ const SPEC = {
   otherApps: [['Other fall 26 apps by program', 'Other apps by program']],
   thesis: ['Thesis summary'],
   sop: [['Statement of Purpose/Essay', 'Statement of Purpose']],
-  ids: ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID'],
-  name: ['First', 'Preferred Name', 'Last', 'Queue Users', 'Slate URL', 'Slate Link']
+  ids: ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID', 'First', 'Preferred Name', 'Last'],
+  name: ['Queue Users', 'Slate URL', 'Slate Link']
 };
 // Columns never shown. Add more in config.js with hiddenColumns: ['Column name'].
 const HIDDEN_DEFAULT = ['All Schools: GPA/Scale'];
@@ -346,7 +354,7 @@ async function enter(rid) {
   saveSession();
   $('picker').classList.add('hidden');
   $('app').classList.remove('hidden');
-  $('who').textContent = S.isAdmin ? 'Viewing only' : 'Reviewing as ' + S.reviewers[rid].name;
+  $('who').innerHTML = S.isAdmin ? '<b>Viewing only</b>' : 'Reviewing as <b>' + esc(S.reviewers[rid].name) + '</b>';
   $('changeBtn').classList.remove('hidden');
   $('exportBtn').textContent = 'Export all notes';
   const sel = $('viewAs');
@@ -609,8 +617,8 @@ function renderRecord(a) {
   const f = a.f;
 
   const C = COLS;
-  const [facNers, facApp, facLab, facContacted] = C.faculty;
-  const facultyCols = [facNers, facApp, facLab !== null && val(a, facLab) === val(a, facApp) ? null : facLab, facContacted].filter(Boolean);
+  const [facNets, facApp, facLab, facContacted, facRoux] = C.faculty;
+  const facultyCols = [facNets, facApp, facLab !== null && val(a, facLab) === val(a, facApp) ? null : facLab, facContacted, facRoux].filter(Boolean);
   const refs = [1, 2, 3, 4, 5].map((n, i) => {
     const [fc, lc, rc] = C.refs.slice(i * 3, i * 3 + 3);
     const nm = [val(a, fc), val(a, lc)].filter(Boolean).join(' ');
@@ -621,6 +629,25 @@ function renderRecord(a) {
   const edu = school(a, C.ug, 'Undergraduate, most recent') + school(a, C.gr, 'Graduate, oldest') +
     (factRows(a, C.schools) ? `<dl class="facts" style="margin-top:12px">${factRows(a, C.schools)}</dl>` : '');
   const highlights = C.highlight.filter(c => val(a, c)).map(c => `<div><b>${esc(c)}:</b> ${esc(val(a, c))}</div>`).join('');
+  const appDetails = facts(a, C.glance) + (val(a, C.otherApps[0]) ? `<dl class="facts" style="margin-top:6px">${factRows(a, C.otherApps)}</dl>` : '');
+
+  // Same sections and order as the screening tool.
+  const SECS = [
+    ['academic', 'Academic background', edu],
+    ['screening', 'Screening', highlights ? `<div class="highlights" style="margin-top:0">${highlights}</div>` : ''],
+    ['faculty', 'Faculty', facts(a, facultyCols)],
+    ['courses', 'Coursework', facts(a, C.courses)],
+    ['cv', 'Experience (from CV)', facts(a, C.cv)],
+    ['statement', 'Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : ''],
+    ['thesis', 'Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : ''],
+    ['refs', 'References', refs || recs ? `<div class="refs">${refs}</div>${recs}` : ''],
+    ['details', 'Application details', appDetails],
+    ['identity', 'Citizenship and identity', facts(a, C.identity)],
+    ['ids', 'Name and identifiers', facts(a, C.ids)],
+    ['other', 'Other fields', extra.length ? facts(a, extra) : '']
+  ].filter(x => x[2]);
+  const sections = SECS.map(([id, t, body]) => `<section id="sec-${id}"><h2>${t}</h2>${body}</section>`).join('');
+  const jumpNav = `<nav class="jump" aria-label="Jump to section">${SECS.map(([id, t]) => `<a href="#sec-${id}" data-sec="${id}">${t}</a>`).join('')}</nav>`;
 
   const otherNotes = Object.entries(S.all).filter(([r, m]) => r !== S.rid && m[a.id]).map(([r, m]) =>
     `<div class="other-note"><b>${esc(nameOf(r))}</b><div>${esc(m[a.id].text)}</div>
@@ -642,20 +669,10 @@ function renderRecord(a) {
       ${link ? `<a class="slate" href="${esc(link)}" target="_blank" rel="noopener">Submit evaluation in Slate</a>`
              : `<span class="slate off">Slate link not set up yet</span>`}
       <div class="queue">Review queue: <b>${esc(queue.join(', ') || 'No one assigned')}</b></div>
-      ${highlights ? `<div class="highlights">${highlights}</div>` : ''}
     </div>
+    ${jumpNav}
     <div class="body">
-      ${section('At a glance', facts(a, C.glance))}
-      ${section('Faculty', facts(a, facultyCols))}
-      ${section('Education', edu)}
-      ${section('Coursework', facts(a, C.courses))}
-      ${section('From the CV', facts(a, C.cv))}
-      ${section('Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : '')}
-      ${section('Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : '')}
-      ${section('References', refs || recs ? `<div class="refs">${refs}</div>${recs}` : '')}
-      ${section('Other applications this cycle', block(a, C.otherApps[0]))}
-      ${section('Other details', extra.length ? facts(a, extra) : '')}
-      ${section('Identifiers', facts(a, C.ids))}
+      ${sections}
     </div>
     <aside class="notes">
       <div class="notes-card">
@@ -671,6 +688,15 @@ function renderRecord(a) {
     </aside>
   </article>`;
 
+  const main = $('main');
+  document.querySelectorAll('.jump a').forEach(l => l.addEventListener('click', e => {
+    e.preventDefault();
+    jumpLock = l.dataset.sec; clearTimeout(jumpLockTimer); jumpLockTimer = setTimeout(() => { jumpLock = null; }, 1200);
+    markJump();
+    const t = document.getElementById('sec-' + l.dataset.sec);
+    if (t) main.scrollTo({ top: t.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 60, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  markJump();
   $('prevBtn').onclick = () => step(-1);
   $('nextBtn').onclick = () => step(1);
   const box = $('noteBox');
@@ -683,6 +709,25 @@ function renderRecord(a) {
   });
   box.addEventListener('blur', () => { clearTimeout(S.timer); saveNote(a.id); });
 }
+
+function markJump() {
+  const main = $('main'), links = document.querySelectorAll('.jump a');
+  if (!links.length) return;
+  let cur = links[0].dataset.sec;
+  const top = main.getBoundingClientRect().top;
+  links.forEach(l => { const t = document.getElementById('sec-' + l.dataset.sec); if (t && t.getBoundingClientRect().top - top <= 90) cur = l.dataset.sec; });
+  if (main.scrollTop + main.clientHeight >= main.scrollHeight - 4) cur = links[links.length - 1].dataset.sec;
+  if (jumpLock) cur = jumpLock;
+  links.forEach(l => l.setAttribute('aria-current', l.dataset.sec === cur));
+  const on = document.querySelector('.jump a[aria-current="true"]');
+  if (on) { // keep the active chip visible without scrolling the page
+    const nav = on.parentElement, l = on.offsetLeft, r = l + on.offsetWidth;
+    if (l < nav.scrollLeft) nav.scrollLeft = l - 8;
+    else if (r > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = r - nav.clientWidth + 8;
+  }
+}
+let jumpRaf = 0, jumpLock = null, jumpLockTimer = 0;
+$('main').addEventListener('scroll', () => { cancelAnimationFrame(jumpRaf); jumpRaf = requestAnimationFrame(markJump); });
 
 function select(id, pushHash) {
   if (S.current && S.current in S.pending) { clearTimeout(S.timer); saveNote(S.current); }
