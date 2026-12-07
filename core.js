@@ -91,7 +91,8 @@
     preferred: ['preferred name', 'preferred'],
     last: ['last', 'last name'],
     queue: ['queue users', 'queue user', 'reviewers'],
-    slateUrl: ['slate url', 'slate link', 'reader link']
+    slateUrl: ['slate url', 'slate link', 'reader link'],
+    decision: ['screening decision', 'screening decisions', 'round 1 screening decision']
   };
   function clean(v) {
     if (v === null || v === undefined) return '';
@@ -106,6 +107,31 @@
     for (const n of names) { const i = lower.indexOf(n); if (i >= 0) return headers[i]; }
     return null;
   }
+  /* Round 1 deny check, shared by setup.html and the review site.
+     Looks only at the Screening Decision column (whatever is added after "Screening Decision" in
+     its heading) for "Outright Deny" or "Likely Deny". */
+  const DENY = /(outright|likely)[\s-]*deny/ig;
+  function denyIn(text) {
+    const t = String(text || '');
+    let m;
+    DENY.lastIndex = 0;
+    while ((m = DENY.exec(t))) {
+      const before = t.slice(Math.max(0, m.index - 12), m.index).toLowerCase();
+      if (!/\b(not|no|isn'?t)\s+(an?\s+)?$/.test(before)) return m[0].replace(/\s+/g, ' ');
+    }
+    return '';
+  }
+  const squash = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+  function denyColumns(headers) {
+    return {
+      decision: headers.find(h => /^(round1)?screeningdecisions?/.test(squash(h))) || null
+    };
+  }
+  function denyReason(get, cols) {
+    const d = cols.decision && denyIn(get(cols.decision));
+    return d ? `${d} in Screening Decision` : '';
+  }
+
   function rowsToPayload(headers, rows, meta) {
     const warnings = [];
     const col = {};
@@ -119,6 +145,8 @@
     const reviewers = new Map();
     const applicants = [];
     const seen = new Set();
+    const excluded = [];
+    const dcols = denyColumns(headers);
     rows.forEach((row, i) => {
       const id = clean(row[col.id]);
       if (!id) {
@@ -127,6 +155,12 @@
       }
       if (seen.has(id)) { warnings.push(`Slate Application Ref ID ${id} appears more than once; only the first row was kept.`); return; }
       seen.add(id);
+      // Applicants screened out in Round 1 are left out of the applicant file entirely.
+      const why = meta.excludeDenied !== false ? denyReason(h => clean(row[h]), dcols) : '';
+      if (why) {
+        excluded.push({ id, name: `${clean(row[col.preferred] || '') || clean(row[col.first])} ${clean(row[col.last])}`.trim(), decision: why });
+        return;
+      }
       const queue = [];
       clean(row[col.queue]).split(/[,;|/\n]|\s+and\s+|\s&\s/).map(s => s.trim()).filter(Boolean).forEach(name => {
         const rid = slug(name);
@@ -155,10 +189,10 @@
         reviewers: Array.from(reviewers.values()),
         applicants
       },
-      warnings
+      warnings, excluded, decisionCol: dcols.decision
     };
   }
 
-  const api = { b64, unb64, buildDataFile, unlock, readPayload, subKeys, noteDocId, sealNote, openNote, rowsToPayload, slug, ADMIN_ID: 'program-admin', SHARED_ID: 'reviewers' };
+  const api = { denyIn, denyColumns, denyReason, b64, unb64, buildDataFile, unlock, readPayload, subKeys, noteDocId, sealNote, openNote, rowsToPayload, slug, ADMIN_ID: 'program-admin', SHARED_ID: 'reviewers' };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ARC = api;
 })(typeof window !== 'undefined' ? window : globalThis);

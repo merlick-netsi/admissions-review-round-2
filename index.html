@@ -309,7 +309,7 @@ const norm = h => String(h).toLowerCase().replace(/[^a-z0-9#]/g, '');
 const SPEC = {
   // Screening: decision, flags, Round 1 notes, Slate bin
   highlight: [['Screening decision', 'Screening decisions', 'Screening result'], ['Flags', 'Flag'],
-    ['Round 1 Screening Notes', /^round1screeningnotes?$/, 'Screening notes'], ['Workflow Bin', 'Bin'], ['Decision Set By', 'Decision set by']],
+    ['Round 1 Screening Notes', /^round1screeningnotes?$/, 'Screening notes'], ['Workflow Bin', 'Bin', /^workflowbin/], ['Decision Set By', 'Decision set by']],
   report: [['Report'], ['Notes to check (report agent)', /^notestocheck/], ['Report boxes']],
   conc: ['Concentration'],
   // Matches "Areas of Interest" even when misspelled in the export (e.g. "Intrest", "Interrest").
@@ -342,7 +342,8 @@ const SPEC = {
   name: ['Queue Users', 'Slate URL', 'Slate Link']
 };
 // Columns never shown. Add more in config.js with hiddenColumns: ['Column name'].
-const HIDDEN_DEFAULT = ['All Schools: GPA/Scale', 'Screening Decision', 'Decision Set By', 'Workflow Bin', 'Report', 'Notes to check (report agent)', 'Report boxes', 'Round 1 Screening Notes'];
+const HIDDEN_DEFAULT = ['All Schools: GPA/Scale', 'Screening Decision', /^(round1)?screeningdecision/, 'Decision Set By', /^decisionsetby/, 'Workflow Bin', /^workflowbin/,
+  'Report', 'Notes to check (report agent)', 'Report boxes', 'Round 1 Screening Notes', /^(round1)?screeningnotes?/];
 let COLS = {}, KNOWN = new Set(), HIDDEN = new Set();
 // Display names that differ from the spreadsheet heading.
 let LABEL = {};
@@ -397,6 +398,18 @@ async function loadFile() {
 // slotRid is which password slot was used (there is one shared slot).
 async function start(slotRid, raw, who) {
   const { payload, keys } = await ARC.readPayload(S.file, raw);
+  // Never show anyone marked Outright Deny or Likely Deny in the Screening Decision column.
+  {
+    const DENY = /(outright|likely)[\s-]*deny/ig;
+    const denyIn = t => { t = String(t || ''); let m; DENY.lastIndex = 0;
+      while ((m = DENY.exec(t))) { const b = t.slice(Math.max(0, m.index - 12), m.index).toLowerCase(); if (!/\b(not|no|isn'?t)\s+(an?\s+)?$/.test(b)) return true; }
+      return false; };
+    const sq = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const dc = payload.columns.find(h => /^(round1)?screeningdecisions?/.test(sq(h)));
+    // Only the Screening Decision column counts; screening notes are not checked.
+    payload.applicants = payload.applicants.filter(a => !(dc && denyIn(a.f[dc])));
+    payload.reviewers.forEach(r => { r.count = payload.applicants.filter(a => a.queue.includes(r.id)).length; });
+  }
   S.payload = payload; S.keys = keys; S.slot = slotRid; S.raw = raw;
   S.reviewers = {}; payload.reviewers.forEach(r => S.reviewers[r.id] = r);
   S.byId = {}; payload.applicants.forEach(a => S.byId[a.id] = a);
@@ -797,7 +810,7 @@ function renderRecord(a) {
   const r1 = val(a, r1Col);
   // Flag anyone who isn't in a Decision Review bin. (The bin itself isn't shown anywhere else.)
   const bin = binCol ? (a.f[binCol] || '').trim() : '';
-  const binNote = bin && !/decision\s*review/i.test(bin) ? `<div class="bin-note" role="note">Workflow Bin: ${esc(bin)}</div>` : '';
+  const binNote = bin && !/decision\s*review/i.test(bin) ? `<div class="bin-note" role="note">Application is still being reviewed by CSSH</div>` : '';
   const r1Block = r1 ? `<h3 class="nh">Round 1 notes</h3><div class="r1">${esc(r1)}</div>` : '';
   const highlights = (screenRows ? `<dl class="facts">${screenRows}</dl>` : '') + (reportPart ? `<div class="sub-head"${screenRows ? '' : ' style="margin-top:0;padding-top:0;border-top:0"'}>Report</div>${reportPart}` : '');
   const appDetails = facts(a, C.glance.concat(C.otherApps));
