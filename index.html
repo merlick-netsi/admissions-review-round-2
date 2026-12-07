@@ -129,6 +129,14 @@ main { overflow-y: auto; min-height: 0; }
 .jump a { flex: none; text-decoration: none; color: var(--ink); font-size: 13.5px; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); white-space: nowrap; }
 .jump a:hover { border-color: var(--accent); }
 .jump a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.conc { display: inline-block; margin-top: 8px; padding: 4px 13px; border-radius: 14px; font-size: 14px; font-weight: 700; color: #fff; background: var(--c); white-space: nowrap; }
+.conc-soc { --c: #6A3DAD; } .conc-cs { --c: #1D58B3; } .conc-math { --c: #0B7373; }
+.conc-phys { --c: #A0306F; } .conc-epi { --c: #8A4A22; } .conc-none, .conc-other { --c: #5A6372; }
+@media (prefers-color-scheme: dark) {
+  .conc { color: #12161D; }
+  .conc-soc { --c: #B79BEA; } .conc-cs { --c: #8DB4F2; } .conc-math { --c: #6FD0CC; }
+  .conc-phys { --c: #EB94C4; } .conc-epi { --c: #E0A57E; } .conc-none, .conc-other { --c: #A9B1BE; }
+}
 .highlights { margin-top: 12px; display: grid; gap: 6px; }
 .highlights div { background: var(--hl-bg); color: var(--hl-ink); padding: 8px 12px; border-radius: 6px; white-space: pre-line; }
 .highlights b { font-weight: 700; }
@@ -145,6 +153,8 @@ details.sec > summary::before { content: ""; flex: none; width: 7px; height: 7px
 details.sec[open] > summary::before { transform: rotate(45deg); }
 details.sec > summary .peek { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
 .sec-body { padding: 0 0 14px; }
+.sub-head { font-weight: 600; font-size: 13.5px; margin: 14px 0 6px; padding-top: 10px; border-top: 1px dashed var(--rule); }
+.sec-body > .sub-head:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 dl.facts { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 6px 14px; margin: 0; font-size: 13.5px; }
 dl.facts dt { color: var(--muted); }
 dl.facts dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
@@ -277,7 +287,9 @@ const VIEW_ID = 'view-only';
 const norm = h => String(h).toLowerCase().replace(/[^a-z0-9#]/g, '');
 const SPEC = {
   highlight: [['Screening decision', 'Screening decisions', 'Screening result'], ['Flags', 'Flag']],
-  glance: [['Area of interest', 'Areas of interest'], 'Concentration', 'Program', 'Applied to Network Sci Before?', 'When did you apply?',
+  conc: ['Concentration'],
+  // Matches "Areas of Interest" even when misspelled in the export (e.g. "Intrest", "Interrest").
+  glance: [['Areas of interest', 'Area of interest', /^areas?ofint[a-z]*$/], 'Program', 'Applied to Network Sci Before?', 'When did you apply?',
     'Masters Interest', 'Most recent Employer'],
   identity: ['Gender Identity', 'US Citizenship Status', 'Citizenship (Primary)'],
   faculty: [['NETS faculty mentor', 'NETS faculty mentors', 'NETS mentor', 'Network Science Faculty Mentor'], 'Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted', 'Roux faculty consideration'],
@@ -290,7 +302,7 @@ const SPEC = {
   gr: ['Graduate Institution (Oldest) - Name', 'Graduate Institution (Oldest) - Degree', 'Graduate Institution (Oldest) - Major 1', 'Graduate Institution (Oldest) - GPA', 'Graduate Institution (Oldest) - GPA Scale'],
   schools: ['All Schools Attended (Old to New)'],
   refs: [1, 2, 3, 4, 5].flatMap(n => [`Ref ${n} First`, `Ref ${n} Last`, `Ref ${n} Relationship`]),
-  otherApps: [['Other fall 26 apps by program', 'Other apps by program']],
+  otherApps: [[/^other.*apps?byprogram/]],
   thesis: ['Thesis summary'],
   sop: [['Statement of Purpose/Essay', 'Statement of Purpose']],
   ids: ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID', 'First', 'Preferred Name', 'Last'],
@@ -299,13 +311,26 @@ const SPEC = {
 // Columns never shown. Add more in config.js with hiddenColumns: ['Column name'].
 const HIDDEN_DEFAULT = ['All Schools: GPA/Scale'];
 let COLS = {}, KNOWN = new Set(), HIDDEN = new Set();
+// Display names that differ from the spreadsheet heading.
+let LABEL = {};
+const labelOf = c => LABEL[c] || c;
 function resolveColumns(columns) {
   const byNorm = new Map(columns.map(c => [norm(c), c]));
-  const pick = entry => { for (const alt of [].concat(entry)) { const c = byNorm.get(norm(alt)); if (c) return c; } return null; };
+  const pick = entry => {
+    for (const alt of [].concat(entry)) {
+      if (alt instanceof RegExp) { const c = columns.find(x => alt.test(norm(x))); if (c) return c; }
+      else { const c = byNorm.get(norm(alt)); if (c) return c; }
+    }
+    return null;
+  };
   COLS = {}; KNOWN = new Set();
   for (const [k, list] of Object.entries(SPEC)) { COLS[k] = list.map(pick); COLS[k].forEach(c => c && KNOWN.add(c)); }
   HIDDEN = new Set(HIDDEN_DEFAULT.concat(CFG.hiddenColumns || []).map(pick).filter(Boolean));
   ['queue', 'id', 'first', 'last', 'preferred', 'slateUrl'].forEach(r => S.payload.roles[r] && KNOWN.add(S.payload.roles[r]));
+  LABEL = {};
+  if (COLS.glance[0]) LABEL[COLS.glance[0]] = 'Areas of Interest';
+  // Fix "interest" misspellings in any other heading too.
+  columns.forEach(c => { if (!LABEL[c] && /\binte?r+e*s+t|\bintrest/i.test(c)) LABEL[c] = c.replace(/\b(i)nte?r+e*s+t|\b(i)ntrest/gi, (m, a1, a2) => (a1 || a2) + 'nterest'); });
 }
 const val = (a, c) => (c && !HIDDEN.has(c) && a.f[c]) || '';
 
@@ -529,7 +554,7 @@ const nameOf = r => (S.reviewers[r] && S.reviewers[r].name) || (S.payload.knownN
 const displayName = a => ((a.preferred || a.first) + ' ' + a.last).trim();
 function searchText(a) {
   return [a.first, a.preferred, a.last, val(a, COLS.ug[0]), val(a, COLS.schools[0]), val(a, COLS.faculty[0]),
-    val(a, COLS.faculty[1]), val(a, COLS.glance[0]), val(a, COLS.glance[1]), val(a, COLS.highlight[0]), a.id].join(' ').toLowerCase();
+    val(a, COLS.faculty[1]), val(a, COLS.glance[0]), val(a, COLS.conc[0]), val(a, COLS.highlight[0]), a.id].join(' ').toLowerCase();
 }
 function groups() {
   const all = S.payload.applicants;
@@ -556,7 +581,7 @@ function renderLists() {
     const items = g.items.map(a => `
       <li><button data-id="${esc(a.id)}" aria-current="${a.id === S.current}">
         <span class="nm">${esc(a.last)}, ${esc(a.preferred || a.first)}</span>
-        <span class="sub">${esc(val(a, COLS.glance[0]) || val(a, COLS.glance[1]) || val(a, COLS.ug[0]))}</span>
+        <span class="sub">${esc(val(a, COLS.conc[0]) || val(a, COLS.glance[0]) || val(a, COLS.ug[0]))}</span>
         <span class="has-note" data-note="${esc(a.id)}">${S.mine[a.id] ? 'Notes' : ''}</span>
       </button></li>`).join('');
     const count = S.query ? `${g.items.length} of ${g.total}` : g.total;
@@ -612,7 +637,7 @@ function slateLink(a) {
   return missing ? '' : url;
 }
 function factRows(a, cols) {
-  return cols.filter(c => val(a, c)).map(c => `<dt>${esc(c)}</dt><dd>${esc(val(a, c))}</dd>`).join('');
+  return cols.filter(c => val(a, c)).map(c => `<dt>${esc(labelOf(c))}</dt><dd>${esc(val(a, c))}</dd>`).join('');
 }
 const facts = (a, cols) => { const r = factRows(a, cols); return r ? `<dl class="facts">${r}</dl>` : ''; };
 const block = (a, c) => val(a, c) ? `<div style="white-space:pre-line">${esc(val(a, c))}</div>` : '';
@@ -628,7 +653,7 @@ function school(a, cols, label) {
 }
 let OPEN = {};
 try { OPEN = JSON.parse(localStorage.getItem('arc2-open') || '{}'); } catch (e) { OPEN = {}; }
-const secOpen = id => OPEN[id] !== undefined ? OPEN[id] : !['identity', 'ids', 'other'].includes(id);
+const secOpen = id => OPEN[id] !== undefined ? OPEN[id] : !['ids', 'other'].includes(id);
 function saveOpen() { try { localStorage.setItem('arc2-open', JSON.stringify(OPEN)); } catch (e) {} }
 function section(title, inner) { return inner ? `<section><h2>${title}</h2>${inner}</section>` : ''; }
 
@@ -659,22 +684,25 @@ function renderRecord(a) {
   const screenRows = (decVal ? `<dt>${esc(decCol)}</dt><dd><span class="dec ${decKind}">${esc(decVal)}</span></dd>` : '') + factRows(a, [flagCol].filter(Boolean));
   const highlights = screenRows ? `<dl class="facts">${screenRows}</dl>` : '';
   const appDetails = facts(a, C.glance.concat(C.otherApps));
+  // Schools, then coursework, then experience from the CV, in one section.
+  const sub = (title, body) => body ? `<div class="sub-head">${title}</div>${body}` : '';
+  const academic = [edu, sub('Coursework', facts(a, C.courses)), sub('Experience (from CV)', facts(a, C.cv))].filter(Boolean).join('');
+  const CONC = { 'social science': 'soc', 'computer science': 'cs', 'math': 'math', 'mathematics': 'math', 'physics/theory': 'phys', 'physics': 'phys', 'epidemiology': 'epi', 'no concentration': 'none' };
+  const concVal = val(a, C.conc[0]);
+  const concPill = concVal ? `<div><span class="conc conc-${CONC[concVal.toLowerCase()] || 'other'}">${esc(concVal)}</span></div>` : '';
   const words = t => t ? t.split(/\s+/).filter(Boolean).length.toLocaleString() + ' words' : '';
   const facNamed = val(a, facNets) || val(a, facApp);
 
-  // Same sections and order as the screening tool.
+  // [id, title, body, short summary shown at the right of the heading]
   const SECS = [
-    // [id, title, body, short summary shown at the right of the heading]
-    ['academic', 'Academic background', edu, val(a, C.ug[0])],
+    ['details', 'Application details', appDetails, val(a, C.glance[0])],
+    ['identity', 'Citizenship and identity', facts(a, C.identity), val(a, C.identity[1])],
+    ['academic', 'Academic Background and Experience', academic, val(a, C.ug[0])],
     ['screening', 'Screening', highlights, decVal],
     ['faculty', 'Faculty', facts(a, facultyCols), facNamed],
-    ['courses', 'Coursework', facts(a, C.courses), val(a, C.courses[0]) ? val(a, C.courses[0]) + ' relevant' : ''],
-    ['cv', 'Experience (from CV)', facts(a, C.cv), ''],
     ['statement', 'Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : '', words(val(a, C.sop[0]))],
     ['thesis', 'Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : '', words(val(a, C.thesis[0]))],
     ['refs', 'References', refs + (refs && recs ? '<div style="margin-top:10px"></div>' : '') + recs, refList.length ? `${refList.length} recommender${refList.length === 1 ? '' : 's'}` : ''],
-    ['details', 'Application details', appDetails, val(a, C.glance[1])],
-    ['identity', 'Citizenship and identity', facts(a, C.identity), val(a, C.identity[1])],
     ['ids', 'Name and identifiers', facts(a, C.ids), ''],
     ['other', 'Other fields', extra.length ? facts(a, extra) : '', extra.length ? `${extra.length} field${extra.length === 1 ? '' : 's'}` : '']
   ].filter(x => x[2]);
@@ -699,6 +727,7 @@ function renderRecord(a) {
         <span>${pos >= 0 ? `${pos + 1} of ${vis.length}` : ''}</span>
       </div>
       <h1>${esc(displayName(a))}</h1>
+      ${concPill}
       ${a.preferred && a.first && a.preferred !== a.first ? `<div class="legal">Legal first name: ${esc(a.first)}</div>` : ''}
       ${link ? `<a class="slate" href="${esc(link)}" target="_blank" rel="noopener">Submit evaluation in Slate</a>`
              : `<span class="slate off">Slate link not set up yet</span>`}
