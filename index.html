@@ -126,7 +126,9 @@ main { overflow-y: auto; min-height: 0; }
 .rec-nav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
 .rec-head h1 { font: 600 26px/1.2 var(--serif); margin: 0; color: var(--ink); letter-spacing: -0.005em; }
 .legal { color: var(--muted); margin-top: 2px; }
-.bin-note { display: inline-block; margin-bottom: 8px; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 14px; color: var(--d-deny); background: var(--d-deny-bg); border: 1px solid var(--d-deny); }
+.name-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.bin-note { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 8px; font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--d-deny-bg); background: var(--d-deny); box-shadow: 0 0 0 3px var(--d-deny-bg); }
+.bin-note::before { content: "!"; display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--d-deny-bg); color: var(--d-deny); font-size: 15px; font-weight: 800; flex: none; }
 .slate { display: inline-block; margin-top: 10px; font-weight: 600; }
 .jump { grid-column: 1 / -1; position: sticky; top: 0; z-index: 3; background: var(--paper); margin: -20px 0 -14px; padding: 10px 0; border-bottom: 1px solid var(--rule); display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; }
 .jump a { flex: none; text-decoration: none; color: var(--ink); font-size: 13.5px; font-weight: 500; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--rule); background: var(--surface); white-space: nowrap; }
@@ -667,25 +669,9 @@ $('menuBtn').addEventListener('click', () => {
 function closeMenu() { $('index').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
 
 /* ---------- record ---------- */
-function slateLink(a) {
-  if (a.slateUrl) return a.slateUrl;
-  const t = CFG.slateUrlTemplate || '';
-  if (!t) return '';
-  // {appRefId}, {personRefId}, or {Any Column Name} from the spreadsheet.
-  const lookup = name => {
-    if (name === 'appRefId') return a.id;
-    if (name === 'personRefId') return a.f['Slate Person Ref ID'] || '';
-    const key = Object.keys(a.f).find(k => k.trim().toLowerCase() === name.trim().toLowerCase());
-    return key ? a.f[key] : null;
-  };
-  let missing = false;
-  const url = t.replace(/\{([^}]+)\}/g, (m, name) => {
-    const v = lookup(name);
-    if (!v) { missing = true; return ''; }
-    return encodeURIComponent(v);
-  });
-  return missing ? '' : url;
-}
+// Every applicant links to the reviewers' Slate queue page.
+const SLATE_QUEUE_URL = 'https://enroll.northeastern.edu/manage/reader/?r=%2fmanage%2freader&b=77ad99eb-96c3-474d-ba07-dd461491d3ec&tab=queue';
+function slateLink() { return SLATE_QUEUE_URL; }
 function factRows(a, cols) {
   return cols.filter(c => val(a, c)).map(c => `<dt>${esc(labelOf(c))}</dt><dd>${esc(val(a, c))}</dd>`).join('');
 }
@@ -901,8 +887,7 @@ function renderRecord(a) {
         <button class="btn small" id="nextBtn" ${pos < 0 || pos >= vis.length - 1 ? 'disabled' : ''}>Next</button>
         <span>${pos >= 0 ? `${pos + 1} of ${vis.length}` : ''}</span>
       </div>
-      ${binNote}
-      <h1>${esc(displayName(a))}</h1>
+      <div class="name-row"><h1>${esc(displayName(a))}</h1>${binNote}</div>
       ${concPill}
       ${a.preferred && a.first && a.preferred !== a.first ? `<div class="legal">Legal first name: ${esc(a.first)}</div>` : ''}
       ${link ? `<a class="slate" href="${esc(link)}" target="_blank" rel="noopener">Submit evaluation in Slate</a>`
