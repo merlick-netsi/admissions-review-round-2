@@ -13,7 +13,22 @@ window.ARC_CONFIG = {
 
   // Paste your Firebase web app config here (Project settings > Your apps).
   // If left as null, notes are saved only in each reviewer's own browser.
-  firebaseConfig: null,
+  firebaseConfig: {
+
+  apiKey: "AIzaSyC1gyQwhAUCLzWEj7Zrh5XrbnY8vwbP9gs",
+
+  authDomain: "admissions-review-round-2.firebaseapp.com",
+
+  projectId: "admissions-review-round-2",
+
+  storageBucket: "admissions-review-round-2.firebasestorage.app",
+
+  messagingSenderId: "261019174823",
+
+  appId: "1:261019174823:web:c48f4c40951170af6f9882"
+
+}
+,
 
   // Firestore collection where encrypted notes are stored.
   notesCollection: 'admissions_round2_notes'
