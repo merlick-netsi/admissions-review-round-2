@@ -870,9 +870,9 @@ function renderRecord(a) {
 
   // [id, title, body, short summary shown at the right of the heading]
   const SECS = [
-    ['details', 'Application details', appDetails, val(a, C.glance[0])],
-    ['identity', 'Citizenship and identity', facts(a, C.identity), val(a, C.identity[1])],
-    ['academic', 'Academic Background and Experience', academic, val(a, C.gr[0]) || val(a, C.ug[0])],
+    ['details', 'Application details', appDetails, ''],
+    ['identity', 'Citizenship and identity', facts(a, C.identity), ''],
+    ['academic', 'Academic Background and Experience', academic, ''],
     ['faculty', 'Faculty', facultyBody, facNamed],
     ['statement', 'Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : '', words(val(a, C.sop[0]))],
     ['thesis', 'Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : '', words(val(a, C.thesis[0]))],
@@ -915,11 +915,9 @@ function renderRecord(a) {
     </div>
     <aside class="notes">
       <div class="notes-card">
-        <h2>Notes</h2>
-        ${r1Block}
-        ${S.isAdmin ? `<h3 class="nh">Reviewers’ notes</h3>
+        ${S.isAdmin ? `<h2>Reviewers’ notes</h2>
         <p class="help">You’re in view-only mode. Choose a reviewer name to write notes.</p>
-        ${otherNotes || '<p class="help">No reviewer notes on this applicant yet.</p>'}` : `<h3 class="nh">Your Notes (for internal review only)</h3>
+        ${otherNotes || '<p class="help">No reviewer notes on this applicant yet.</p>'}` : `<h2>Your Notes (for internal review only)</h2>
         <p class="help">Saved automatically under your name. All Round 2 reviewers can see these notes. These are for internal reference only; all evaluations must be done through Slate.</p>
         <textarea id="noteBox" aria-label="Your notes on ${esc(displayName(a))}">${esc(mineText)}</textarea>
         <div class="save-state" id="saveState">${a.id in S.pending ? 'Not saved yet' : savedAt}</div>
