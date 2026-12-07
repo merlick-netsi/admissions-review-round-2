@@ -21,6 +21,11 @@
   --warn-bg: #FBF1DC;
   --warn-ink: #6B4A0C;
   --bad: #A23A2A;
+  --c-view: #5B3FD6; --c-view-ink: #FFFFFF;
+  --c-who: #0E7C86; --c-who-ink: #FFFFFF;
+  --c-change: #B45309; --c-change-ink: #FFFFFF;
+  --c-export: #15803D; --c-export-ink: #FFFFFF;
+  --hl-bg: #EEF0FF; --hl-ink: #2B2370;
   --serif: "Literata", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   color-scheme: light;
@@ -38,6 +43,11 @@
     --warn-bg: #3A2F17;
     --warn-ink: #F0D9A6;
     --bad: #F09A8A;
+    --c-view: #A897FF; --c-view-ink: #14102B;
+    --c-who: #5CC8D0; --c-who-ink: #062A2D;
+    --c-change: #F5B35A; --c-change-ink: #2B1A04;
+    --c-export: #6BD38E; --c-export-ink: #072512;
+    --hl-bg: #24223F; --hl-ink: #D9D4FF;
     color-scheme: dark;
   }
 }
@@ -74,11 +84,17 @@ a { color: var(--accent); }
 
 /* ---------- shell ---------- */
 #app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
-header.bar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); }
+header.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); }
 header.bar .title { font: 600 17px/1.2 var(--serif); }
 header.bar .title span { display: block; font: 400 13px/1.3 var(--sans); color: var(--muted); }
 header.bar .spacer { flex: 1; }
-header.bar .who { color: var(--muted); font-size: 14px; }
+header.bar .who { font-size: 14px; font-weight: 600; padding: 6px 12px; border-radius: 999px; background: var(--c-who); color: var(--c-who-ink); }
+header.bar .who:empty { display: none; }
+.btn.loud { border: 0; font-weight: 600; padding: 8px 14px; font-size: 14px; }
+.btn.loud:hover { filter: brightness(1.08); }
+.btn.view { background: var(--c-view); color: var(--c-view-ink); }
+.btn.change { background: var(--c-change); color: var(--c-change-ink); }
+.btn.export { background: var(--c-export); color: var(--c-export-ink); }
 #menuBtn { display: none; }
 .banner { background: var(--warn-bg); color: var(--warn-ink); padding: 8px 20px; font-size: 14px; }
 
@@ -100,18 +116,21 @@ nav.index { border-right: 1px solid var(--rule); background: var(--surface); ove
 .empty-list { padding: 6px 16px; color: var(--muted); font-size: 14px; }
 
 main { overflow-y: auto; min-height: 0; }
-.record { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; max-width: 1180px; padding: 28px 32px 80px; }
+.record { font-size: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; max-width: 1180px; padding: 28px 32px 80px; }
 .rec-head { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
 .rec-nav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
-.rec-head h1 { font: 600 34px/1.15 var(--serif); margin: 0; letter-spacing: -0.01em; }
+.rec-head h1 { font: 700 16px/1.4 var(--sans); margin: 0; color: var(--accent); }
 .legal { color: var(--muted); margin-top: 2px; }
 .slate { display: inline-block; margin-top: 10px; font-weight: 600; }
+.highlights { margin-top: 12px; display: grid; gap: 6px; }
+.highlights div { background: var(--hl-bg); color: var(--hl-ink); padding: 8px 12px; border-radius: 6px; white-space: pre-line; }
+.highlights b { font-weight: 700; }
 .slate.off { color: var(--muted); font-weight: 400; }
 .queue { margin-top: 10px; color: var(--muted); font-size: 14px; }
 .queue b { color: var(--ink); font-weight: 500; }
 
 .body section { margin-bottom: 30px; }
-.body h2 { font: 600 19px/1.3 var(--serif); margin: 0 0 10px; }
+.body h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 8px; }
 dl.facts { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 18px; margin: 0; }
 dl.facts dt { color: var(--muted); }
 dl.facts dd { margin: 0; white-space: pre-line; }
@@ -122,12 +141,12 @@ dl.facts dd { margin: 0; white-space: pre-line; }
 .refs { display: grid; gap: 8px; }
 .refs div b { font-weight: 600; }
 .refs div span { color: var(--muted); }
-.prose { font: 400 16.5px/1.7 var(--serif); max-width: 68ch; }
+.prose { font: 400 16px/1.65 var(--serif); max-width: 68ch; }
 .prose p { margin: 0 0 0.9em; }
 
 aside.notes { align-self: start; position: sticky; top: 20px; }
 .notes-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
-.notes-card h2 { font: 600 17px/1.3 var(--serif); margin: 0 0 4px; }
+.notes-card h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 4px; }
 .notes-card p.help { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
 .notes-card textarea { width: 100%; min-height: 240px; resize: vertical; padding: 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); line-height: 1.5; }
 .save-state { margin-top: 6px; font-size: 13px; color: var(--muted); min-height: 1.4em; }
@@ -151,10 +170,8 @@ aside.notes { align-self: start; position: sticky; top: 20px; }
   .layout { grid-template-columns: 1fr; position: relative; }
   nav.index { position: absolute; inset: 0 25% 0 0; z-index: 5; display: none; box-shadow: 4px 0 18px rgba(0,0,0,.18); }
   nav.index.open { display: block; }
-  header.bar .who { display: none; }
   dl.facts { grid-template-columns: 1fr; gap: 0; }
   dl.facts dd { margin-bottom: 8px; }
-  .rec-head h1 { font-size: 28px; }
   header.bar { padding: 8px 12px; gap: 8px; }
   header.bar .title span, .kbd-hint { display: none; }
   header.bar .btn { white-space: nowrap; }
@@ -195,9 +212,10 @@ aside.notes { align-self: start; position: sticky; top: 20px; }
       <button class="btn small" id="menuBtn" aria-controls="index" aria-expanded="false">Applicants</button>
       <div class="title" id="barTitle"></div>
       <div class="spacer"></div>
+      <button class="btn loud view hidden" id="viewAllBtn">View all applicants</button>
       <div class="who" id="who"></div>
-      <button class="btn small hidden" id="changeBtn">Change name</button>
-      <button class="btn small" id="exportBtn">Export notes</button>
+      <button class="btn loud change hidden" id="changeBtn">Change name</button>
+      <button class="btn loud export" id="exportBtn">Export notes</button>
       <button class="btn small" id="signoutBtn">Sign out</button>
     </header>
     <div class="banner hidden" id="banner"></div>
@@ -227,21 +245,42 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const SESSION_KEY = 'arc2-session';
 const VIEW_ID = 'view-only';
 
-/* Known spreadsheet columns, grouped for reading. Any column not listed here
-   still appears, under "Other details". */
-const AT_A_GLANCE = ['Concentration', 'Program', 'US Citizenship Status', 'Citizenship (Primary)', 'Gender Identity',
-  'Most recent Employer', 'Applied to Network Sci Before?', 'When did you apply?', 'Roux faculty consideration', 'Masters Interest'];
-const FACULTY = ['Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted'];
-const UG = ['Undergrad Institution (Most Recent) - Name', 'Undergrad Institution (Most Recent) - Degree', 'Undergrad Institution (Most Recent) - Major 1', 'Undergrad Institution (Most Recent) - GPA', 'Undergrad Institution (Most Recent) - GPA Scale'];
-const GR = ['Graduate Institution (Oldest) - Name', 'Graduate Institution (Oldest) - Degree', 'Graduate Institution (Oldest) - Major 1', 'Graduate Institution (Oldest) - GPA', 'Graduate Institution (Oldest) - GPA Scale'];
-const SCHOOLS = ['All Schools Attended (Old to New)', 'All Schools: GPA/Scale'];
-const REFS = [1, 2, 3, 4, 5].flatMap(n => [`Ref ${n} First`, `Ref ${n} Last`, `Ref ${n} Relationship`]);
-const OTHER_APPS = ['Other fall 26 apps by program'];
-const THESIS = ['Thesis summary'];
-const SOP = ['Statement of Purpose/Essay'];
-const IDS = ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID'];
-const NAME_COLS = ['First', 'Preferred Name', 'Last', 'Queue Users', 'Slate URL', 'Slate Link'];
-const KNOWN = new Set([...AT_A_GLANCE, ...FACULTY, ...UG, ...GR, ...SCHOOLS, ...REFS, ...OTHER_APPS, ...THESIS, ...SOP, ...IDS, ...NAME_COLS]);
+/* Known spreadsheet columns, grouped for reading. Each entry lists accepted
+   spellings; matching ignores case, spaces and punctuation. Any column not
+   listed still appears, under "Other details". */
+const norm = h => String(h).toLowerCase().replace(/[^a-z0-9#]/g, '');
+const SPEC = {
+  highlight: [['Screening decision', 'Screening decisions', 'Screening result'], ['Flags', 'Flag']],
+  glance: [['Area of interest', 'Areas of interest'], 'Concentration', 'Program', 'US Citizenship Status', 'Citizenship (Primary)', 'Gender Identity',
+    'Most recent Employer', 'Applied to Network Sci Before?', 'When did you apply?', 'Roux faculty consideration', 'Masters Interest'],
+  faculty: [['NETS faculty mentor', 'NETS faculty mentors', 'NETS mentor'], 'Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted'],
+  courses: [['Relevant courses (count)', 'Relevant courses count', 'Relevant courses', '# relevant courses'],
+    ['Math/Stats courses', 'Math/Stat courses', 'Math and stats courses'], ['Network/Epi courses', 'Network/Epidemiology courses', 'Network and epi courses']],
+  cv: [['Languages (CV)', 'Languages'], ['Tools (CV)', 'Tools'], ['Network tools (CV)', 'Network tools'],
+    ['# paper lines (CV)', 'Paper lines (CV)', 'Number of paper lines (CV)', '# of paper lines (CV)', '# paper lines']],
+  recs: [['Recommenders (PDF)', 'Recommenders']],
+  ug: ['Undergrad Institution (Most Recent) - Name', 'Undergrad Institution (Most Recent) - Degree', 'Undergrad Institution (Most Recent) - Major 1', 'Undergrad Institution (Most Recent) - GPA', 'Undergrad Institution (Most Recent) - GPA Scale'],
+  gr: ['Graduate Institution (Oldest) - Name', 'Graduate Institution (Oldest) - Degree', 'Graduate Institution (Oldest) - Major 1', 'Graduate Institution (Oldest) - GPA', 'Graduate Institution (Oldest) - GPA Scale'],
+  schools: ['All Schools Attended (Old to New)'],
+  refs: [1, 2, 3, 4, 5].flatMap(n => [`Ref ${n} First`, `Ref ${n} Last`, `Ref ${n} Relationship`]),
+  otherApps: [['Other fall 26 apps by program', 'Other apps by program']],
+  thesis: ['Thesis summary'],
+  sop: [['Statement of Purpose/Essay', 'Statement of Purpose']],
+  ids: ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID'],
+  name: ['First', 'Preferred Name', 'Last', 'Queue Users', 'Slate URL', 'Slate Link']
+};
+// Columns never shown. Add more in config.js with hiddenColumns: ['Column name'].
+const HIDDEN_DEFAULT = ['All Schools: GPA/Scale'];
+let COLS = {}, KNOWN = new Set(), HIDDEN = new Set();
+function resolveColumns(columns) {
+  const byNorm = new Map(columns.map(c => [norm(c), c]));
+  const pick = entry => { for (const alt of [].concat(entry)) { const c = byNorm.get(norm(alt)); if (c) return c; } return null; };
+  COLS = {}; KNOWN = new Set();
+  for (const [k, list] of Object.entries(SPEC)) { COLS[k] = list.map(pick); COLS[k].forEach(c => c && KNOWN.add(c)); }
+  HIDDEN = new Set(HIDDEN_DEFAULT.concat(CFG.hiddenColumns || []).map(pick).filter(Boolean));
+  ['queue', 'id', 'first', 'last', 'preferred', 'slateUrl'].forEach(r => S.payload.roles[r] && KNOWN.add(S.payload.roles[r]));
+}
+const val = (a, c) => (c && !HIDDEN.has(c) && a.f[c]) || '';
 
 const S = {
   file: null, payload: null, keys: null, rid: null, isAdmin: false,
@@ -272,6 +311,7 @@ async function start(slotRid, raw, who) {
   S.payload = payload; S.keys = keys; S.slot = slotRid; S.raw = raw;
   S.reviewers = {}; payload.reviewers.forEach(r => S.reviewers[r.id] = r);
   S.byId = {}; payload.applicants.forEach(a => S.byId[a.id] = a);
+  resolveColumns(payload.columns);
   $('signin').classList.add('hidden');
   if (who && (S.reviewers[who] || who === VIEW_ID)) return enter(who);
   showPicker();
@@ -461,8 +501,8 @@ window.addEventListener('beforeunload', e => {
 const nameOf = r => (S.reviewers[r] && S.reviewers[r].name) || (S.payload.knownNames && S.payload.knownNames[r]) || r;
 const displayName = a => ((a.preferred || a.first) + ' ' + a.last).trim();
 function searchText(a) {
-  return [a.first, a.preferred, a.last, a.f['Undergrad Institution (Most Recent) - Name'], a.f['All Schools Attended (Old to New)'],
-    a.f['Faculty Mentor (Applicant Identified)'], a.f['Concentration'], a.id].join(' ').toLowerCase();
+  return [a.first, a.preferred, a.last, val(a, COLS.ug[0]), val(a, COLS.schools[0]), val(a, COLS.faculty[0]),
+    val(a, COLS.faculty[1]), val(a, COLS.glance[0]), val(a, COLS.glance[1]), val(a, COLS.highlight[0]), a.id].join(' ').toLowerCase();
 }
 function groups() {
   const all = S.payload.applicants;
@@ -473,35 +513,34 @@ function groups() {
     const mine = all.filter(a => a.queue.includes(S.viewAs));
     const rest = all.filter(a => !a.queue.includes(S.viewAs));
     return [{ key: 'assigned', label: 'Assigned to ' + S.reviewers[S.viewAs].name, items: mine.filter(match), total: mine.length },
-            { key: 'others', label: 'More applicants', items: rest.filter(match), total: rest.length, hideable: true }];
+            { key: 'others', label: 'All other applicants', items: rest.filter(match), total: rest.length, hideable: true }];
   }
   const mine = all.filter(a => a.queue.includes(S.rid));
   const rest = all.filter(a => !a.queue.includes(S.rid));
   return [{ key: 'assigned', label: 'Assigned to you', items: mine.filter(match), total: mine.length },
-          { key: 'others', label: 'More applicants', items: rest.filter(match), total: rest.length, hideable: true }];
+          { key: 'others', label: 'All other applicants', items: rest.filter(match), total: rest.length, hideable: true }];
 }
 function orderedVisible() {
   return groups().filter(g => !g.hideable || S.showOthers).flatMap(g => g.items);
 }
 function renderLists() {
   const html = groups().map(g => {
-    if (g.hideable && !S.showOthers) {
-      return g.total ? `<button class="btn small reveal" id="revealBtn">View more applicants (${g.total})</button>` : '';
-    }
+    if (g.hideable && !S.showOthers) return '';
     const items = g.items.map(a => `
       <li><button data-id="${esc(a.id)}" aria-current="${a.id === S.current}">
         <span class="nm">${esc(a.last)}, ${esc(a.preferred || a.first)}</span>
-        <span class="sub">${esc(a.f['Concentration'] || a.f['Undergrad Institution (Most Recent) - Name'] || '')}</span>
+        <span class="sub">${esc(val(a, COLS.glance[0]) || val(a, COLS.glance[1]) || val(a, COLS.ug[0]))}</span>
         <span class="has-note" data-note="${esc(a.id)}">${S.mine[a.id] ? 'Notes' : ''}</span>
       </button></li>`).join('');
     const count = S.query ? `${g.items.length} of ${g.total}` : g.total;
     return `<div class="group-head">${esc(g.label)} <span>${count}</span></div>` +
-      (items ? `<ul>${items}</ul>` : `<div class="empty-list">${S.query ? 'No matches.' : 'None.'}</div>`) +
-      (g.hideable ? `<button class="btn small reveal" id="hideBtn">Hide more applicants</button>` : '');
+      (items ? `<ul>${items}</ul>` : `<div class="empty-list">${S.query ? 'No matches.' : 'None.'}</div>`);
   }).join('');
   $('lists').innerHTML = html;
-  const rb = $('revealBtn'); if (rb) rb.onclick = () => { S.showOthers = true; sessionStorage.setItem('arc2-show-others:' + S.rid, '1'); renderLists(); };
-  const hb = $('hideBtn'); if (hb) hb.onclick = () => { S.showOthers = false; sessionStorage.setItem('arc2-show-others:' + S.rid, '0'); renderLists(); };
+  const others = groups().find(g => g.hideable);
+  const vb = $('viewAllBtn');
+  vb.classList.toggle('hidden', !others || !others.total);
+  vb.textContent = S.showOthers ? 'Show only my applicants' : 'View all applicants';
 }
 function markListItem(appId) {
   const el = document.querySelector(`[data-note="${CSS.escape(appId)}"]`);
@@ -510,6 +549,12 @@ function markListItem(appId) {
 $('lists').addEventListener('click', e => {
   const b = e.target.closest('button[data-id]');
   if (b) { select(b.dataset.id, true); closeMenu(); }
+});
+$('viewAllBtn').addEventListener('click', () => {
+  S.showOthers = !S.showOthers;
+  sessionStorage.setItem('arc2-show-others:' + S.rid, S.showOthers ? '1' : '0');
+  renderLists();
+  if (S.current) renderRecord(S.byId[S.current]);
 });
 $('search').addEventListener('input', e => { S.query = e.target.value; renderLists(); });
 $('viewAs').addEventListener('change', e => { S.viewAs = e.target.value; renderLists(); });
@@ -540,13 +585,15 @@ function slateLink(a) {
   return missing ? '' : url;
 }
 function factRows(a, cols) {
-  return cols.filter(c => a.f[c]).map(c => `<dt>${esc(c)}</dt><dd>${esc(a.f[c])}</dd>`).join('');
+  return cols.filter(c => val(a, c)).map(c => `<dt>${esc(c)}</dt><dd>${esc(val(a, c))}</dd>`).join('');
 }
+const facts = (a, cols) => { const r = factRows(a, cols); return r ? `<dl class="facts">${r}</dl>` : ''; };
+const block = (a, c) => val(a, c) ? `<div style="white-space:pre-line">${esc(val(a, c))}</div>` : '';
 function prose(text) {
   return text.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
 }
 function school(a, cols, label) {
-  const [name, deg, major, gpa, scale] = cols.map(c => a.f[c] || '');
+  const [name, deg, major, gpa, scale] = cols.map(c => val(a, c));
   if (!name && !deg && !major) return '';
   const g = gpa ? `GPA ${esc(gpa)}${scale ? ' out of ' + esc(scale.replace(/\.0$/, '')) : ''}` : 'No GPA reported';
   return `<div class="school"><div class="sd">${label}</div><div class="sn">${esc(name || 'Institution not listed')}</div>
@@ -558,19 +605,22 @@ function renderRecord(a) {
   const vis = orderedVisible();
   const pos = vis.findIndex(x => x.id === a.id);
   const link = slateLink(a);
-  const queue = a.queue.map(r => S.reviewers[r] ? S.reviewers[r].name : r);
+  const queue = a.queue.map(nameOf);
   const f = a.f;
 
-  const faculty = FACULTY.filter(c => f[c] && !(c === 'Lab Faculty Mentor' && f[c] === f['Faculty Mentor (Applicant Identified)']));
-  const refs = [1, 2, 3, 4, 5].map(n => {
-    const nm = [f[`Ref ${n} First`], f[`Ref ${n} Last`]].filter(Boolean).join(' ');
-    return nm ? `<div><b>${esc(nm)}</b>${f[`Ref ${n} Relationship`] ? ' <span>' + esc(f[`Ref ${n} Relationship`]) + '</span>' : ''}</div>` : '';
+  const C = COLS;
+  const [facNers, facApp, facLab, facContacted] = C.faculty;
+  const facultyCols = [facNers, facApp, facLab !== null && val(a, facLab) === val(a, facApp) ? null : facLab, facContacted].filter(Boolean);
+  const refs = [1, 2, 3, 4, 5].map((n, i) => {
+    const [fc, lc, rc] = C.refs.slice(i * 3, i * 3 + 3);
+    const nm = [val(a, fc), val(a, lc)].filter(Boolean).join(' ');
+    return nm ? `<div><b>${esc(nm)}</b>${val(a, rc) ? ' <span>' + esc(val(a, rc)) + '</span>' : ''}</div>` : '';
   }).join('');
-  const extra = S.payload.columns.filter(c => !KNOWN.has(c) && f[c] && c !== S.payload.roles.id);
-
-  const edu = school(a, UG, 'Undergraduate, most recent') + school(a, GR, 'Graduate, oldest') +
-    (f['All Schools: GPA/Scale'] || f['All Schools Attended (Old to New)']
-      ? `<dl class="facts" style="margin-top:12px">${factRows(a, SCHOOLS)}</dl>` : '');
+  const recs = C.recs.filter(c => val(a, c)).map(c => `<dl class="facts" style="margin-top:8px">${factRows(a, [c])}</dl>`).join('');
+  const extra = S.payload.columns.filter(c => !KNOWN.has(c) && val(a, c));
+  const edu = school(a, C.ug, 'Undergraduate, most recent') + school(a, C.gr, 'Graduate, oldest') +
+    (factRows(a, C.schools) ? `<dl class="facts" style="margin-top:12px">${factRows(a, C.schools)}</dl>` : '');
+  const highlights = C.highlight.filter(c => val(a, c)).map(c => `<div><b>${esc(c)}:</b> ${esc(val(a, c))}</div>`).join('');
 
   const otherNotes = Object.entries(S.all).filter(([r, m]) => r !== S.rid && m[a.id]).map(([r, m]) =>
     `<div class="other-note"><b>${esc(nameOf(r))}</b><div>${esc(m[a.id].text)}</div>
@@ -592,17 +642,20 @@ function renderRecord(a) {
       ${link ? `<a class="slate" href="${esc(link)}" target="_blank" rel="noopener">Submit evaluation in Slate</a>`
              : `<span class="slate off">Slate link not set up yet</span>`}
       <div class="queue">Review queue: <b>${esc(queue.join(', ') || 'No one assigned')}</b></div>
+      ${highlights ? `<div class="highlights">${highlights}</div>` : ''}
     </div>
     <div class="body">
-      ${section('At a glance', factRows(a, AT_A_GLANCE) ? `<dl class="facts">${factRows(a, AT_A_GLANCE)}</dl>` : '')}
+      ${section('At a glance', facts(a, C.glance))}
+      ${section('Faculty', facts(a, facultyCols))}
       ${section('Education', edu)}
-      ${section('Faculty', faculty.length ? `<dl class="facts">${faculty.map(c => `<dt>${esc(c)}</dt><dd>${esc(f[c])}</dd>`).join('')}</dl>` : '')}
-      ${section('Statement of purpose', f['Statement of Purpose/Essay'] ? `<div class="prose">${prose(f['Statement of Purpose/Essay'])}</div>` : '')}
-      ${section('Thesis summary', f['Thesis summary'] ? `<div class="prose">${prose(f['Thesis summary'])}</div>` : '')}
-      ${section('References', refs ? `<div class="refs">${refs}</div>` : '')}
-      ${section('Other applications this cycle', f['Other fall 26 apps by program'] ? `<div style="white-space:pre-line">${esc(f['Other fall 26 apps by program'])}</div>` : '')}
-      ${section('Other details', extra.length ? `<dl class="facts">${extra.map(c => `<dt>${esc(c)}</dt><dd>${esc(f[c])}</dd>`).join('')}</dl>` : '')}
-      ${section('Identifiers', `<dl class="facts">${factRows(a, IDS)}</dl>`)}
+      ${section('Coursework', facts(a, C.courses))}
+      ${section('From the CV', facts(a, C.cv))}
+      ${section('Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : '')}
+      ${section('Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : '')}
+      ${section('References', refs || recs ? `<div class="refs">${refs}</div>${recs}` : '')}
+      ${section('Other applications this cycle', block(a, C.otherApps[0]))}
+      ${section('Other details', extra.length ? facts(a, extra) : '')}
+      ${section('Identifiers', facts(a, C.ids))}
     </div>
     <aside class="notes">
       <div class="notes-card">
