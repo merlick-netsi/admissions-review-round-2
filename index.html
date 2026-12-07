@@ -26,6 +26,7 @@
   --c-change: #B45309; --c-change-ink: #FFFFFF;
   --c-export: #15803D; --c-export-ink: #FFFFFF;
   --hl-bg: #EEF0FF; --hl-ink: #2B2370;
+  --d-deny: #A8322D; --d-deny-bg: #F8E5E3; --d-mid: #8F5A0E; --d-mid-bg: #FAEDD5; --d-accept: #1D6B45; --d-accept-bg: #DFF0E6;
   --serif: "Literata", Georgia, "Times New Roman", serif;
   --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   color-scheme: light;
@@ -48,6 +49,7 @@
     --c-change: #F5B35A; --c-change-ink: #2B1A04;
     --c-export: #6BD38E; --c-export-ink: #072512;
     --hl-bg: #24223F; --hl-ink: #D9D4FF;
+    --d-deny: #F0948C; --d-deny-bg: #3A201F; --d-mid: #EBBA6C; --d-mid-bg: #3A2C13; --d-accept: #7BD3A5; --d-accept-bg: #163021;
     color-scheme: dark;
   }
 }
@@ -134,19 +136,35 @@ main { overflow-y: auto; min-height: 0; }
 .queue { margin-top: 10px; color: var(--muted); font-size: 14px; }
 .queue b { color: var(--ink); font-weight: 500; }
 
-.body section { margin-bottom: 30px; }
-.body h2 { font: 700 16px/1.4 var(--sans); margin: 0 0 8px; scroll-margin-top: 64px; }
-dl.facts { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 18px; margin: 0; }
+.body { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 2px 18px 6px; align-self: start; min-width: 0; }
+details.sec { border-bottom: 1px solid var(--rule); scroll-margin-top: 64px; }
+details.sec:last-child { border-bottom: 0; }
+details.sec > summary { list-style: none; cursor: pointer; padding: 12px 0; font-weight: 600; font-size: 14.5px; display: flex; align-items: center; gap: 8px; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: ""; flex: none; width: 7px; height: 7px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); transition: transform .15s ease; margin-right: 4px; }
+details.sec[open] > summary::before { transform: rotate(45deg); }
+details.sec > summary .peek { font-weight: 400; color: var(--muted); font-size: 12.5px; margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+.sec-body { padding: 0 0 14px; }
+dl.facts { display: grid; grid-template-columns: minmax(120px, 38%) 1fr; gap: 6px 14px; margin: 0; font-size: 13.5px; }
 dl.facts dt { color: var(--muted); }
-dl.facts dd { margin: 0; white-space: pre-line; }
-.school { padding: 10px 0; border-top: 1px solid var(--rule); }
-.school:first-of-type { border-top: 0; padding-top: 0; }
+dl.facts dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+dl.facts dd.school { white-space: normal; }
+dl.facts + dl.facts { margin-top: 6px; }
+.school + .school { margin-top: 8px; }
 .school .sn { font-weight: 600; }
 .school .sd { color: var(--muted); }
-.refs { display: grid; gap: 8px; }
-.refs div b { font-weight: 600; }
-.refs div span { color: var(--muted); }
-.prose { font: 400 15px/1.65 var(--serif); max-width: 68ch; }
+.ref-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.ref-card { border: 1px solid var(--rule); border-radius: 6px; padding: 8px 10px; font-size: 13px; }
+.ref-num { font-size: 12px; color: var(--muted); }
+.ref-name { font-weight: 600; font-size: 14px; margin-top: 2px; }
+.ref-rel { margin-top: 2px; color: var(--muted); }
+.dec { display: inline-block; font-weight: 600; font-size: 13px; padding: 2px 10px; border-radius: 12px; background: var(--paper); border: 1px solid var(--rule); }
+.dec.deny { color: var(--d-deny); background: var(--d-deny-bg); border-color: transparent; }
+.dec.mid { color: var(--d-mid); background: var(--d-mid-bg); border-color: transparent; }
+.dec.accept { color: var(--d-accept); background: var(--d-accept-bg); border-color: transparent; }
+.sec-tools { margin-left: auto; flex: none; display: flex; gap: 4px; padding-left: 8px; }
+.sec-tools button { border: 0; background: none; color: var(--accent); font-size: 13px; cursor: pointer; padding: 5px 6px; white-space: nowrap; }
+.prose { font: 400 14px/1.6 var(--sans); max-width: 70ch; }
 .prose p { margin: 0 0 0.9em; }
 
 aside.notes { align-self: start; position: sticky; top: 72px; }
@@ -179,6 +197,7 @@ aside.notes { align-self: start; position: sticky; top: 72px; }
   nav.index.open { display: block; }
   dl.facts { grid-template-columns: 1fr; gap: 0; }
   dl.facts dd { margin-bottom: 8px; }
+  .body { padding: 2px 12px 6px; }
   header.bar { padding: 8px 12px; gap: 8px; }
   header.bar .title span, .kbd-hint { display: none; }
   header.bar .btn { white-space: nowrap; }
@@ -604,9 +623,13 @@ function school(a, cols, label) {
   const [name, deg, major, gpa, scale] = cols.map(c => val(a, c));
   if (!name && !deg && !major) return '';
   const g = gpa ? `GPA ${esc(gpa)}${scale ? ' out of ' + esc(scale.replace(/\.0$/, '')) : ''}` : 'No GPA reported';
-  return `<div class="school"><div class="sd">${label}</div><div class="sn">${esc(name || 'Institution not listed')}</div>
-    <div>${esc([deg, major].filter(Boolean).join(', '))}</div><div class="sd">${g}</div></div>`;
+  return `<dt>${label}</dt><dd class="school"><div class="sn">${esc(name || 'Institution not listed')}</div>` +
+    `<div>${esc([deg, major].filter(Boolean).join(', '))}</div><div class="sd">${g}</div></dd>`;
 }
+let OPEN = {};
+try { OPEN = JSON.parse(localStorage.getItem('arc2-open') || '{}'); } catch (e) { OPEN = {}; }
+const secOpen = id => OPEN[id] !== undefined ? OPEN[id] : !['identity', 'ids', 'other'].includes(id);
+function saveOpen() { try { localStorage.setItem('arc2-open', JSON.stringify(OPEN)); } catch (e) {} }
 function section(title, inner) { return inner ? `<section><h2>${title}</h2>${inner}</section>` : ''; }
 
 function renderRecord(a) {
@@ -619,35 +642,46 @@ function renderRecord(a) {
   const C = COLS;
   const [facNets, facApp, facLab, facContacted, facRoux] = C.faculty;
   const facultyCols = [facNets, facApp, facLab !== null && val(a, facLab) === val(a, facApp) ? null : facLab, facContacted, facRoux].filter(Boolean);
-  const refs = [1, 2, 3, 4, 5].map((n, i) => {
+  const refList = [1, 2, 3, 4, 5].map((n, i) => {
     const [fc, lc, rc] = C.refs.slice(i * 3, i * 3 + 3);
     const nm = [val(a, fc), val(a, lc)].filter(Boolean).join(' ');
-    return nm ? `<div><b>${esc(nm)}</b>${val(a, rc) ? ' <span>' + esc(val(a, rc)) + '</span>' : ''}</div>` : '';
-  }).join('');
-  const recs = C.recs.filter(c => val(a, c)).map(c => `<dl class="facts" style="margin-top:8px">${factRows(a, [c])}</dl>`).join('');
+    return nm ? `<div class="ref-card"><div class="ref-num">Recommender ${n}</div><div class="ref-name">${esc(nm)}</div>` +
+      (val(a, rc) ? `<div class="ref-rel">${esc(val(a, rc))}</div>` : '') + '</div>' : '';
+  }).filter(Boolean);
+  const refs = refList.length ? `<div class="ref-grid">${refList.join('')}</div>` : '';
+  const recs = facts(a, C.recs);
   const extra = S.payload.columns.filter(c => !KNOWN.has(c) && val(a, c));
-  const edu = school(a, C.ug, 'Undergraduate, most recent') + school(a, C.gr, 'Graduate, oldest') +
-    (factRows(a, C.schools) ? `<dl class="facts" style="margin-top:12px">${factRows(a, C.schools)}</dl>` : '');
-  const highlights = C.highlight.filter(c => val(a, c)).map(c => `<div><b>${esc(c)}:</b> ${esc(val(a, c))}</div>`).join('');
-  const appDetails = facts(a, C.glance) + (val(a, C.otherApps[0]) ? `<dl class="facts" style="margin-top:6px">${factRows(a, C.otherApps)}</dl>` : '');
+  const eduRows = school(a, C.ug, 'Undergraduate (most recent)') + school(a, C.gr, 'Graduate (oldest)') + factRows(a, C.schools);
+  const edu = eduRows ? `<dl class="facts">${eduRows}</dl>` : '';
+  const [decCol, flagCol] = C.highlight;
+  const decVal = val(a, decCol);
+  const decKind = /deny|reject|decline/i.test(decVal) ? 'deny' : /accept|admit/i.test(decVal) ? 'accept' : decVal ? 'mid' : '';
+  const screenRows = (decVal ? `<dt>${esc(decCol)}</dt><dd><span class="dec ${decKind}">${esc(decVal)}</span></dd>` : '') + factRows(a, [flagCol].filter(Boolean));
+  const highlights = screenRows ? `<dl class="facts">${screenRows}</dl>` : '';
+  const appDetails = facts(a, C.glance.concat(C.otherApps));
+  const words = t => t ? t.split(/\s+/).filter(Boolean).length.toLocaleString() + ' words' : '';
+  const facNamed = val(a, facNets) || val(a, facApp);
 
   // Same sections and order as the screening tool.
   const SECS = [
-    ['academic', 'Academic background', edu],
-    ['screening', 'Screening', highlights ? `<div class="highlights" style="margin-top:0">${highlights}</div>` : ''],
-    ['faculty', 'Faculty', facts(a, facultyCols)],
-    ['courses', 'Coursework', facts(a, C.courses)],
-    ['cv', 'Experience (from CV)', facts(a, C.cv)],
-    ['statement', 'Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : ''],
-    ['thesis', 'Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : ''],
-    ['refs', 'References', refs || recs ? `<div class="refs">${refs}</div>${recs}` : ''],
-    ['details', 'Application details', appDetails],
-    ['identity', 'Citizenship and identity', facts(a, C.identity)],
-    ['ids', 'Name and identifiers', facts(a, C.ids)],
-    ['other', 'Other fields', extra.length ? facts(a, extra) : '']
+    // [id, title, body, short summary shown at the right of the heading]
+    ['academic', 'Academic background', edu, val(a, C.ug[0])],
+    ['screening', 'Screening', highlights, decVal],
+    ['faculty', 'Faculty', facts(a, facultyCols), facNamed],
+    ['courses', 'Coursework', facts(a, C.courses), val(a, C.courses[0]) ? val(a, C.courses[0]) + ' relevant' : ''],
+    ['cv', 'Experience (from CV)', facts(a, C.cv), ''],
+    ['statement', 'Statement of purpose', val(a, C.sop[0]) ? `<div class="prose">${prose(val(a, C.sop[0]))}</div>` : '', words(val(a, C.sop[0]))],
+    ['thesis', 'Thesis summary', val(a, C.thesis[0]) ? `<div class="prose">${prose(val(a, C.thesis[0]))}</div>` : '', words(val(a, C.thesis[0]))],
+    ['refs', 'References', refs + (refs && recs ? '<div style="margin-top:10px"></div>' : '') + recs, refList.length ? `${refList.length} recommender${refList.length === 1 ? '' : 's'}` : ''],
+    ['details', 'Application details', appDetails, val(a, C.glance[1])],
+    ['identity', 'Citizenship and identity', facts(a, C.identity), val(a, C.identity[1])],
+    ['ids', 'Name and identifiers', facts(a, C.ids), ''],
+    ['other', 'Other fields', extra.length ? facts(a, extra) : '', extra.length ? `${extra.length} field${extra.length === 1 ? '' : 's'}` : '']
   ].filter(x => x[2]);
-  const sections = SECS.map(([id, t, body]) => `<section id="sec-${id}"><h2>${t}</h2>${body}</section>`).join('');
-  const jumpNav = `<nav class="jump" aria-label="Jump to section">${SECS.map(([id, t]) => `<a href="#sec-${id}" data-sec="${id}">${t}</a>`).join('')}</nav>`;
+  const sections = SECS.map(([id, t, body, peek]) => `<details class="sec" id="sec-${id}" data-sec="${id}" ${secOpen(id) ? 'open' : ''}>
+      <summary>${t}<span class="peek">${esc(peek || '')}</span></summary><div class="sec-body">${body}</div></details>`).join('');
+  const jumpNav = `<nav class="jump" aria-label="Jump to section">${SECS.map(([id, t]) => `<a href="#sec-${id}" data-sec="${id}">${t}</a>`).join('')}
+    <span class="sec-tools"><button type="button" data-all="open">Expand all</button><button type="button" data-all="close">Collapse all</button></span></nav>`;
 
   const otherNotes = Object.entries(S.all).filter(([r, m]) => r !== S.rid && m[a.id]).map(([r, m]) =>
     `<div class="other-note"><b>${esc(nameOf(r))}</b><div>${esc(m[a.id].text)}</div>
@@ -694,7 +728,14 @@ function renderRecord(a) {
     jumpLock = l.dataset.sec; clearTimeout(jumpLockTimer); jumpLockTimer = setTimeout(() => { jumpLock = null; }, 1200);
     markJump();
     const t = document.getElementById('sec-' + l.dataset.sec);
+    if (t && !t.open) { t.open = true; OPEN[l.dataset.sec] = true; saveOpen(); }
     if (t) main.scrollTo({ top: t.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 60, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+  document.querySelectorAll('details.sec').forEach(d => d.addEventListener('toggle', () => { OPEN[d.dataset.sec] = d.open; saveOpen(); markJump(); }));
+  document.querySelectorAll('.sec-tools button').forEach(b => b.addEventListener('click', () => {
+    const open = b.dataset.all === 'open';
+    document.querySelectorAll('details.sec').forEach(d => { d.open = open; OPEN[d.dataset.sec] = open; });
+    saveOpen();
   }));
   markJump();
   $('prevBtn').onclick = () => step(-1);
