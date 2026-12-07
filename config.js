@@ -6,7 +6,7 @@ window.ARC_CONFIG = {
   // Link shown under each applicant's name. Use {appRefId} and/or {personRefId}
   // where the applicant's ID goes. Leave empty ('') until you have the format.
   // A "Slate URL" column in the spreadsheet, if present, overrides this.
-  slateUrlTemplate: '',
+  slateUrlTemplate: 'https://enroll.northeastern.edu/manage/reader/?r=%2fmanage%2freader&b=77ad99eb-96c3-474d-ba07-dd461491d3ec&tab=queue',
 
   // The encrypted applicant file made by setup.html.
   dataFile: 'applicants.enc.json',
