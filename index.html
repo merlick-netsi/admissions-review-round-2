@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admissions Review Round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #F4F6F8;
+  --surface: #FFFFFF;
+  --ink: #18212E;
+  --muted: #5A6575;
+  --rule: #DCE1E8;
+  --accent: #2A5B88;
+  --accent-ink: #FFFFFF;
+  --select: #E6EDF5;
+  --warn-bg: #FBF1DC;
+  --warn-ink: #6B4A0C;
+  --bad: #A23A2A;
+  --serif: "Literata", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12161C;
+    --surface: #1A2029;
+    --ink: #E5E9EF;
+    --muted: #9AA5B4;
+    --rule: #2D3541;
+    --accent: #84B1DD;
+    --accent-ink: #0F1720;
+    --select: #233142;
+    --warn-bg: #3A2F17;
+    --warn-ink: #F0D9A6;
+    --bad: #F09A8A;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
+button, input, textarea, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hidden { display: none !important; }
+
+/* ---------- sign in ---------- */
+#signin { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+.signin-card { width: 100%; max-width: 380px; }
+.signin-card h1 { font: 600 30px/1.15 var(--serif); margin: 0 0 4px; letter-spacing: -0.01em; }
+.signin-card p { color: var(--muted); margin: 0 0 28px; }
+.signin-card label { display: block; font-weight: 500; margin-bottom: 6px; }
+.signin-card input { width: 100%; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); }
+.signin-card button { margin-top: 14px; width: 100%; }
+#picker { min-height: 100%; display: grid; place-items: center; padding: 24px; }
+.pick-list { display: grid; gap: 8px; }
+.signin-card .pick-list button { margin-top: 0; }
+.pick-list button { display: flex; justify-content: space-between; align-items: center; width: 100%; text-align: left; padding: 12px 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--surface); cursor: pointer; font-weight: 500; }
+.pick-list button:hover { border-color: var(--accent); }
+.pick-list button span { color: var(--muted); font-weight: 400; font-size: 14px; }
+.msg { margin-top: 12px; min-height: 1.5em; font-size: 14px; }
+.msg.bad { color: var(--bad); }
+
+.btn { border: 1px solid var(--rule); background: var(--surface); padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.btn.small { padding: 5px 10px; font-size: 13.5px; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- shell ---------- */
+#app { height: 100%; display: grid; grid-template-rows: auto 1fr; }
+header.bar { display: flex; align-items: center; gap: 16px; padding: 10px 20px; border-bottom: 1px solid var(--rule); background: var(--surface); }
+header.bar .title { font: 600 17px/1.2 var(--serif); }
+header.bar .title span { display: block; font: 400 13px/1.3 var(--sans); color: var(--muted); }
+header.bar .spacer { flex: 1; }
+header.bar .who { color: var(--muted); font-size: 14px; }
+#menuBtn { display: none; }
+.banner { background: var(--warn-bg); color: var(--warn-ink); padding: 8px 20px; font-size: 14px; }
+
+.layout { display: grid; grid-template-columns: 300px 1fr; min-height: 0; }
+nav.index { border-right: 1px solid var(--rule); background: var(--surface); overflow-y: auto; min-height: 0; padding: 14px 0 24px; }
+.index .tools { padding: 0 16px 10px; }
+.index input[type=search] { width: 100%; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); }
+.index select { width: 100%; padding: 7px 8px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); margin-top: 8px; }
+.group-head { padding: 14px 16px 6px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; }
+.group-head span { color: var(--muted); font-weight: 400; }
+.index ul { list-style: none; margin: 0; padding: 0; }
+.index li button { width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; padding: 7px 16px 7px 13px; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+.index li button:hover { background: var(--paper); }
+.index li button[aria-current="true"] { background: var(--select); border-left-color: var(--accent); }
+.index .nm { font-weight: 500; }
+.index .sub { grid-column: 1; color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.index .has-note { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-size: 12px; color: var(--accent); }
+.reveal { margin: 12px 16px 0; width: calc(100% - 32px); }
+.empty-list { padding: 6px 16px; color: var(--muted); font-size: 14px; }
+
+main { overflow-y: auto; min-height: 0; }
+.record { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 32px; max-width: 1180px; padding: 28px 32px 80px; }
+.rec-head { grid-column: 1 / -1; border-bottom: 1px solid var(--rule); padding-bottom: 18px; }
+.rec-nav { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; margin-bottom: 14px; }
+.rec-head h1 { font: 600 34px/1.15 var(--serif); margin: 0; letter-spacing: -0.01em; }
+.legal { color: var(--muted); margin-top: 2px; }
+.slate { display: inline-block; margin-top: 10px; font-weight: 600; }
+.slate.off { color: var(--muted); font-weight: 400; }
+.queue { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.queue b { color: var(--ink); font-weight: 500; }
+
+.body section { margin-bottom: 30px; }
+.body h2 { font: 600 19px/1.3 var(--serif); margin: 0 0 10px; }
+dl.facts { display: grid; grid-template-columns: minmax(150px, 220px) 1fr; gap: 6px 18px; margin: 0; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; white-space: pre-line; }
+.school { padding: 10px 0; border-top: 1px solid var(--rule); }
+.school:first-of-type { border-top: 0; padding-top: 0; }
+.school .sn { font-weight: 600; }
+.school .sd { color: var(--muted); }
+.refs { display: grid; gap: 8px; }
+.refs div b { font-weight: 600; }
+.refs div span { color: var(--muted); }
+.prose { font: 400 16.5px/1.7 var(--serif); max-width: 68ch; }
+.prose p { margin: 0 0 0.9em; }
+
+aside.notes { align-self: start; position: sticky; top: 20px; }
+.notes-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; }
+.notes-card h2 { font: 600 17px/1.3 var(--serif); margin: 0 0 4px; }
+.notes-card p.help { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; }
+.notes-card textarea { width: 100%; min-height: 240px; resize: vertical; padding: 10px; border: 1px solid var(--rule); border-radius: 6px; background: var(--paper); line-height: 1.5; }
+.save-state { margin-top: 6px; font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.save-state.bad { color: var(--bad); }
+.others { margin-top: 16px; border-top: 1px solid var(--rule); padding-top: 12px; }
+.others h3 { font-size: 14px; margin: 0 0 6px; }
+.other-note { margin-bottom: 10px; font-size: 14px; }
+.other-note b { display: block; }
+.other-note div { white-space: pre-wrap; }
+.other-note small { color: var(--muted); }
+.kbd-hint { margin-top: 12px; color: var(--muted); font-size: 12.5px; }
+.placeholder { padding: 60px 32px; color: var(--muted); }
+
+@media (max-width: 1000px) {
+  .record { grid-template-columns: 1fr; gap: 20px; padding: 20px 18px 60px; }
+  aside.notes { position: static; order: -1; grid-row: 2; }
+  .rec-head { grid-row: 1; }
+}
+@media (max-width: 760px) {
+  #menuBtn { display: inline-block; }
+  .layout { grid-template-columns: 1fr; position: relative; }
+  nav.index { position: absolute; inset: 0 25% 0 0; z-index: 5; display: none; box-shadow: 4px 0 18px rgba(0,0,0,.18); }
+  nav.index.open { display: block; }
+  header.bar .who { display: none; }
+  dl.facts { grid-template-columns: 1fr; gap: 0; }
+  dl.facts dd { margin-bottom: 8px; }
+  .rec-head h1 { font-size: 28px; }
+  header.bar { padding: 8px 12px; gap: 8px; }
+  header.bar .title span, .kbd-hint { display: none; }
+  header.bar .btn { white-space: nowrap; }
+  .notes-card textarea { min-height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media print {
+  header.bar, nav.index, aside.notes, .rec-nav, .banner { display: none !important; }
+  .layout { display: block; } main { overflow: visible; }
+}
+</style>
+</head>
+<body>
+
+<div id="signin">
+  <form class="signin-card" id="signinForm" autocomplete="off">
+    <h1 id="siTitle">Admissions Review Round 2</h1>
+    <p id="siSub">Network Science PhD</p>
+    <label for="pw">Reviewer password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button class="btn primary" type="submit" id="siBtn">Sign in</button>
+    <div class="msg" id="siMsg" role="status"></div>
+  </form>
+</div>
+
+<div id="picker" class="hidden">
+  <div class="signin-card">
+    <h1>Who’s reviewing?</h1>
+    <p>Choose your name to see the applicants assigned to you.</p>
+    <div id="pickList" class="pick-list"></div>
+    <button class="btn" id="pickSignout" style="margin-top:18px">Sign out</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div>
+    <header class="bar">
+      <button class="btn small" id="menuBtn" aria-controls="index" aria-expanded="false">Applicants</button>
+      <div class="title" id="barTitle"></div>
+      <div class="spacer"></div>
+      <div class="who" id="who"></div>
+      <button class="btn small hidden" id="changeBtn">Change name</button>
+      <button class="btn small" id="exportBtn">Export notes</button>
+      <button class="btn small" id="signoutBtn">Sign out</button>
+    </header>
+    <div class="banner hidden" id="banner"></div>
+  </div>
+  <div class="layout">
+    <nav class="index" id="index" aria-label="Applicants">
+      <div class="tools">
+        <input type="search" id="search" placeholder="Search name, school, faculty" aria-label="Search applicants">
+        <select id="viewAs" class="hidden" aria-label="Show applicants assigned to"></select>
+      </div>
+      <div id="lists"></div>
+    </nav>
+    <main id="main"><div class="placeholder">Choose an applicant from the list.</div></main>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+(function () {
+'use strict';
+const CFG = window.ARC_CONFIG || {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SESSION_KEY = 'arc2-session';
+const VIEW_ID = 'view-only';
+
+/* Known spreadsheet columns, grouped for reading. Any column not listed here
+   still appears, under "Other details". */
+const AT_A_GLANCE = ['Concentration', 'Program', 'US Citizenship Status', 'Citizenship (Primary)', 'Gender Identity',
+  'Most recent Employer', 'Applied to Network Sci Before?', 'When did you apply?', 'Roux faculty consideration', 'Masters Interest'];
+const FACULTY = ['Faculty Mentor (Applicant Identified)', 'Lab Faculty Mentor', 'Faculty contacted'];
+const UG = ['Undergrad Institution (Most Recent) - Name', 'Undergrad Institution (Most Recent) - Degree', 'Undergrad Institution (Most Recent) - Major 1', 'Undergrad Institution (Most Recent) - GPA', 'Undergrad Institution (Most Recent) - GPA Scale'];
+const GR = ['Graduate Institution (Oldest) - Name', 'Graduate Institution (Oldest) - Degree', 'Graduate Institution (Oldest) - Major 1', 'Graduate Institution (Oldest) - GPA', 'Graduate Institution (Oldest) - GPA Scale'];
+const SCHOOLS = ['All Schools Attended (Old to New)', 'All Schools: GPA/Scale'];
+const REFS = [1, 2, 3, 4, 5].flatMap(n => [`Ref ${n} First`, `Ref ${n} Last`, `Ref ${n} Relationship`]);
+const OTHER_APPS = ['Other fall 26 apps by program'];
+const THESIS = ['Thesis summary'];
+const SOP = ['Statement of Purpose/Essay'];
+const IDS = ['Slate Application Ref ID', 'Slate Person Ref ID', 'NUID'];
+const NAME_COLS = ['First', 'Preferred Name', 'Last', 'Queue Users', 'Slate URL', 'Slate Link'];
+const KNOWN = new Set([...AT_A_GLANCE, ...FACULTY, ...UG, ...GR, ...SCHOOLS, ...REFS, ...OTHER_APPS, ...THESIS, ...SOP, ...IDS, ...NAME_COLS]);
+
+const S = {
+  file: null, payload: null, keys: null, rid: null, isAdmin: false,
+  reviewers: {}, byId: {}, current: null, showOthers: false, viewAs: '', query: '',
+  mine: {},          // appId -> {text, t}
+  all: {},           // every reviewer: rid -> appId -> {text, t}
+  pending: {},       // appId -> text not yet saved
+  db: null, timer: null, retryTimer: null
+};
+
+document.title = CFG.title || document.title;
+$('siTitle').textContent = CFG.title || 'Admissions Review Round 2';
+$('siSub').textContent = CFG.subtitle || '';
+$('barTitle').innerHTML = esc(CFG.title || '') + (CFG.subtitle ? '<span>' + esc(CFG.subtitle) + '</span>' : '');
+
+/* ---------- loading and sign in ---------- */
+async function loadFile() {
+  if (S.file) return S.file;
+  const res = await fetch((CFG.dataFile || 'applicants.enc.json') + '?v=' + Date.now(), { cache: 'no-store' });
+  if (!res.ok) throw new Error('nofile');
+  S.file = await res.json();
+  return S.file;
+}
+
+// slotRid is which password slot was used (there is one shared slot).
+async function start(slotRid, raw, who) {
+  const { payload, keys } = await ARC.readPayload(S.file, raw);
+  S.payload = payload; S.keys = keys; S.slot = slotRid; S.raw = raw;
+  S.reviewers = {}; payload.reviewers.forEach(r => S.reviewers[r.id] = r);
+  S.byId = {}; payload.applicants.forEach(a => S.byId[a.id] = a);
+  $('signin').classList.add('hidden');
+  if (who && (S.reviewers[who] || who === VIEW_ID)) return enter(who);
+  showPicker();
+}
+
+function saveSession() {
+  sessionStorage.setItem(SESSION_KEY, JSON.stringify({ slot: S.slot, who: S.rid, raw: ARC.b64(S.raw), built: S.file.built }));
+}
+
+function showPicker() {
+  S.rid = null; saveSession();
+  $('app').classList.add('hidden');
+  $('picker').classList.remove('hidden');
+  const last = localStorage.getItem('arc2-last-reviewer');
+  $('pickList').innerHTML = S.payload.reviewers.map(r =>
+    `<button data-rid="${esc(r.id)}">${esc(r.name)}<span>${r.count} assigned</span></button>`).join('') +
+    `<button data-rid="${VIEW_ID}">View only<span>All applicants, no notes of your own</span></button>`;
+  $('pickList').querySelectorAll('button').forEach(b => b.onclick = () => {
+    localStorage.setItem('arc2-last-reviewer', b.dataset.rid);
+    enter(b.dataset.rid);
+  });
+  const lastBtn = $('pickList').querySelector(`[data-rid="${CSS.escape(last || '')}"]`);
+  (lastBtn || $('pickList').querySelector('button')).focus();
+}
+
+async function enter(rid) {
+  S.rid = rid; S.isAdmin = rid === VIEW_ID; // view-only: all applicants, no notes of your own
+  S.current = null; S.query = ''; S.viewAs = ''; $('search').value = '';
+  S.showOthers = sessionStorage.getItem('arc2-show-others:' + rid) === '1';
+  saveSession();
+  $('picker').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('who').textContent = S.isAdmin ? 'Viewing only' : 'Reviewing as ' + S.reviewers[rid].name;
+  $('changeBtn').classList.remove('hidden');
+  $('exportBtn').textContent = 'Export all notes';
+  const sel = $('viewAs');
+  sel.classList.toggle('hidden', !S.isAdmin);
+  if (S.isAdmin) {
+    sel.innerHTML = '<option value="">All applicants</option>' +
+      S.payload.reviewers.map(r => `<option value="${esc(r.id)}">Assigned to ${esc(r.name)} (${r.count})</option>`).join('');
+  }
+  initStore();
+  await loadNotes();
+  renderLists();
+  const fromHash = decodeURIComponent((location.hash.match(/app=([^&]+)/) || [])[1] || '');
+  const first = S.byId[fromHash] ? fromHash : (orderedVisible()[0] || {}).id;
+  if (first) select(first, false); else $('main').innerHTML = '<div class="placeholder">No applicants to show.</div>';
+}
+
+$('changeBtn').addEventListener('click', async () => {
+  await flushAll();
+  if (Object.keys(S.pending).length && !confirm('Some notes haven’t saved yet. Change name anyway?')) return;
+  S.pending = {};
+  history.replaceState(null, '', location.pathname);
+  showPicker();
+});
+$('pickSignout').addEventListener('click', () => { sessionStorage.removeItem(SESSION_KEY); location.reload(); });
+
+$('signinForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('siMsg'), btn = $('siBtn');
+  msg.className = 'msg'; msg.textContent = 'Checking password…'; btn.disabled = true;
+  try {
+    await loadFile();
+    const res = await ARC.unlock(S.file, $('pw').value);
+    if (!res) { msg.className = 'msg bad'; msg.textContent = 'That password isn’t right. Check it and try again.'; return; }
+    $('pw').value = '';
+    await start(res.rid, res.raw);
+    msg.textContent = '';
+  } catch (err) {
+    msg.className = 'msg bad';
+    msg.textContent = err.message === 'nofile'
+      ? 'The applicant file isn’t available yet. Ask the program admin to upload it.'
+      : 'Something went wrong while opening the applicant file: ' + err.message;
+  } finally { btn.disabled = false; }
+});
+
+$('signoutBtn').addEventListener('click', async () => {
+  await flushAll();
+  if (Object.keys(S.pending).length && !confirm('Some notes haven’t saved yet. Sign out anyway?')) return;
+  sessionStorage.removeItem(SESSION_KEY);
+  location.hash = '';
+  location.reload();
+});
+
+(async function resume() {
+  const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+  if (!saved) { $('pw').focus(); return; }
+  try {
+    await loadFile();
+    if (saved.built !== S.file.built) throw new Error('stale');
+    await start(saved.slot, ARC.unb64(saved.raw), saved.who);
+  } catch (e) { sessionStorage.removeItem(SESSION_KEY); $('pw').focus(); }
+})();
+
+/* ---------- notes storage ---------- */
+function initStore() {
+  S.db = null;
+  const fbReady = CFG.firebaseConfig && window.firebase && firebase.firestore;
+  if (fbReady) {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(CFG.firebaseConfig);
+      S.db = firebase.firestore();
+    } catch (e) { S.db = null; }
+  }
+  const banner = $('banner');
+  if (!S.db) {
+    banner.textContent = CFG.firebaseConfig
+      ? 'Notes can’t reach the shared database right now, so they’re being kept in this browser only. Reload to try again.'
+      : 'Notes are saved in this browser only, because the shared notes database isn’t set up yet. Export your notes before switching computers.';
+    banner.classList.remove('hidden');
+  } else banner.classList.add('hidden');
+}
+const localKey = () => 'arc2-notes:' + (CFG.notesCollection || 'notes') + ':' + S.rid;
+
+async function loadNotes() {
+  S.mine = {}; S.all = {};
+  if (!S.db) {
+    S.mine = JSON.parse(localStorage.getItem(localKey()) || '{}');
+    S.all[S.rid] = S.mine;
+    return;
+  }
+  try {
+    const col = S.db.collection(CFG.notesCollection || 'admissions_round2_notes');
+    const snap = await col.get();
+    let unreadable = 0;
+    for (const doc of snap.docs) {
+      const d = doc.data();
+      try {
+        const n = await ARC.openNote(S.keys, doc.id, d.iv, d.ct);
+        if (!n.text) continue;
+        (S.all[d.r] = S.all[d.r] || {})[n.a] = { text: n.text, t: n.t };
+        if (d.r === S.rid) S.mine[n.a] = { text: n.text, t: n.t };
+      } catch (e) { unreadable++; }
+    }
+    if (unreadable) {
+      $('banner').textContent = unreadable + ' saved note(s) couldn’t be opened. They were probably written under an earlier applicant file that used a different key.';
+      $('banner').classList.remove('hidden');
+    }
+  } catch (e) {
+    $('banner').textContent = 'Saved notes couldn’t be loaded from the shared database (' + e.message + '). Reload the page to try again.';
+    $('banner').classList.remove('hidden');
+  }
+}
+
+async function saveNote(appId) {
+  if (!(appId in S.pending)) return;
+  const text = S.pending[appId];
+  const t = Date.now();
+  setSaveState('Saving…');
+  try {
+    if (S.db) {
+      const docId = await ARC.noteDocId(S.keys, S.rid, appId);
+      const sealed = await ARC.sealNote(S.keys, docId, { a: appId, text, t });
+      await S.db.collection(CFG.notesCollection || 'admissions_round2_notes').doc(docId).set({ r: S.rid, iv: sealed.iv, ct: sealed.ct, t });
+    } else {
+      const all = JSON.parse(localStorage.getItem(localKey()) || '{}');
+      if (text) all[appId] = { text, t }; else delete all[appId];
+      localStorage.setItem(localKey(), JSON.stringify(all));
+    }
+    if (S.pending[appId] === text) delete S.pending[appId];
+    if (text) S.mine[appId] = { text, t }; else delete S.mine[appId];
+    S.all[S.rid] = S.all[S.rid] || {}; if (text) S.all[S.rid][appId] = { text, t }; else delete S.all[S.rid][appId];
+    if (S.current === appId) setSaveState('Saved ' + new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+    markListItem(appId);
+  } catch (e) {
+    if (S.current === appId) setSaveState('Not saved yet. Retrying in a few seconds…', true);
+    clearTimeout(S.retryTimer);
+    S.retryTimer = setTimeout(flushAll, 8000);
+  }
+}
+async function flushAll() {
+  clearTimeout(S.timer);
+  for (const id of Object.keys(S.pending)) await saveNote(id);
+}
+function setSaveState(text, bad) {
+  const el = $('saveState'); if (!el) return;
+  el.textContent = text; el.className = 'save-state' + (bad ? ' bad' : '');
+}
+window.addEventListener('beforeunload', e => {
+  if (Object.keys(S.pending).length) { e.preventDefault(); e.returnValue = ''; }
+});
+
+/* ---------- applicant lists ---------- */
+const displayName = a => ((a.preferred || a.first) + ' ' + a.last).trim();
+function searchText(a) {
+  return [a.first, a.preferred, a.last, a.f['Undergrad Institution (Most Recent) - Name'], a.f['All Schools Attended (Old to New)'],
+    a.f['Faculty Mentor (Applicant Identified)'], a.f['Concentration'], a.id].join(' ').toLowerCase();
+}
+function groups() {
+  const all = S.payload.applicants;
+  const q = S.query.trim().toLowerCase();
+  const match = a => !q || searchText(a).includes(q);
+  if (S.isAdmin) {
+    if (!S.viewAs) return [{ key: 'all', label: 'All applicants', items: all.filter(match), total: all.length }];
+    const mine = all.filter(a => a.queue.includes(S.viewAs));
+    const rest = all.filter(a => !a.queue.includes(S.viewAs));
+    return [{ key: 'assigned', label: 'Assigned to ' + S.reviewers[S.viewAs].name, items: mine.filter(match), total: mine.length },
+            { key: 'others', label: 'More applicants', items: rest.filter(match), total: rest.length, hideable: true }];
+  }
+  const mine = all.filter(a => a.queue.includes(S.rid));
+  const rest = all.filter(a => !a.queue.includes(S.rid));
+  return [{ key: 'assigned', label: 'Assigned to you', items: mine.filter(match), total: mine.length },
+          { key: 'others', label: 'More applicants', items: rest.filter(match), total: rest.length, hideable: true }];
+}
+function orderedVisible() {
+  return groups().filter(g => !g.hideable || S.showOthers).flatMap(g => g.items);
+}
+function renderLists() {
+  const html = groups().map(g => {
+    if (g.hideable && !S.showOthers) {
+      return g.total ? `<button class="btn small reveal" id="revealBtn">View more applicants (${g.total})</button>` : '';
+    }
+    const items = g.items.map(a => `
+      <li><button data-id="${esc(a.id)}" aria-current="${a.id === S.current}">
+        <span class="nm">${esc(a.last)}, ${esc(a.preferred || a.first)}</span>
+        <span class="sub">${esc(a.f['Concentration'] || a.f['Undergrad Institution (Most Recent) - Name'] || '')}</span>
+        <span class="has-note" data-note="${esc(a.id)}">${S.mine[a.id] ? 'Notes' : ''}</span>
+      </button></li>`).join('');
+    const count = S.query ? `${g.items.length} of ${g.total}` : g.total;
+    return `<div class="group-head">${esc(g.label)} <span>${count}</span></div>` +
+      (items ? `<ul>${items}</ul>` : `<div class="empty-list">${S.query ? 'No matches.' : 'None.'}</div>`) +
+      (g.hideable ? `<button class="btn small reveal" id="hideBtn">Hide more applicants</button>` : '');
+  }).join('');
+  $('lists').innerHTML = html;
+  const rb = $('revealBtn'); if (rb) rb.onclick = () => { S.showOthers = true; sessionStorage.setItem('arc2-show-others:' + S.rid, '1'); renderLists(); };
+  const hb = $('hideBtn'); if (hb) hb.onclick = () => { S.showOthers = false; sessionStorage.setItem('arc2-show-others:' + S.rid, '0'); renderLists(); };
+}
+function markListItem(appId) {
+  const el = document.querySelector(`[data-note="${CSS.escape(appId)}"]`);
+  if (el) el.textContent = S.mine[appId] ? 'Notes' : '';
+}
+$('lists').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]');
+  if (b) { select(b.dataset.id, true); closeMenu(); }
+});
+$('search').addEventListener('input', e => { S.query = e.target.value; renderLists(); });
+$('viewAs').addEventListener('change', e => { S.viewAs = e.target.value; renderLists(); });
+$('menuBtn').addEventListener('click', () => {
+  const open = $('index').classList.toggle('open');
+  $('menuBtn').setAttribute('aria-expanded', open);
+});
+function closeMenu() { $('index').classList.remove('open'); $('menuBtn').setAttribute('aria-expanded', 'false'); }
+
+/* ---------- record ---------- */
+function slateLink(a) {
+  if (a.slateUrl) return a.slateUrl;
+  const t = CFG.slateUrlTemplate || '';
+  if (!t) return '';
+  return t.replace(/\{appRefId\}/g, encodeURIComponent(a.id))
+          .replace(/\{personRefId\}/g, encodeURIComponent(a.f['Slate Person Ref ID'] || ''));
+}
+function factRows(a, cols) {
+  return cols.filter(c => a.f[c]).map(c => `<dt>${esc(c)}</dt><dd>${esc(a.f[c])}</dd>`).join('');
+}
+function prose(text) {
+  return text.split(/\n\s*\n|\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${esc(p)}</p>`).join('');
+}
+function school(a, cols, label) {
+  const [name, deg, major, gpa, scale] = cols.map(c => a.f[c] || '');
+  if (!name && !deg && !major) return '';
+  const g = gpa ? `GPA ${esc(gpa)}${scale ? ' out of ' + esc(scale.replace(/\.0$/, '')) : ''}` : 'No GPA reported';
+  return `<div class="school"><div class="sd">${label}</div><div class="sn">${esc(name || 'Institution not listed')}</div>
+    <div>${esc([deg, major].filter(Boolean).join(', '))}</div><div class="sd">${g}</div></div>`;
+}
+function section(title, inner) { return inner ? `<section><h2>${title}</h2>${inner}</section>` : ''; }
+
+function renderRecord(a) {
+  const vis = orderedVisible();
+  const pos = vis.findIndex(x => x.id === a.id);
+  const link = slateLink(a);
+  const queue = a.queue.map(r => S.reviewers[r] ? S.reviewers[r].name : r);
+  const f = a.f;
+
+  const faculty = FACULTY.filter(c => f[c] && !(c === 'Lab Faculty Mentor' && f[c] === f['Faculty Mentor (Applicant Identified)']));
+  const refs = [1, 2, 3, 4, 5].map(n => {
+    const nm = [f[`Ref ${n} First`], f[`Ref ${n} Last`]].filter(Boolean).join(' ');
+    return nm ? `<div><b>${esc(nm)}</b>${f[`Ref ${n} Relationship`] ? ' <span>' + esc(f[`Ref ${n} Relationship`]) + '</span>' : ''}</div>` : '';
+  }).join('');
+  const extra = S.payload.columns.filter(c => !KNOWN.has(c) && f[c] && c !== S.payload.roles.id);
+
+  const edu = school(a, UG, 'Undergraduate, most recent') + school(a, GR, 'Graduate, oldest') +
+    (f['All Schools: GPA/Scale'] || f['All Schools Attended (Old to New)']
+      ? `<dl class="facts" style="margin-top:12px">${factRows(a, SCHOOLS)}</dl>` : '');
+
+  const otherNotes = Object.entries(S.all).filter(([r, m]) => r !== S.rid && m[a.id]).map(([r, m]) =>
+    `<div class="other-note"><b>${esc(S.reviewers[r] ? S.reviewers[r].name : r)}</b><div>${esc(m[a.id].text)}</div>
+     <small>Saved ${new Date(m[a.id].t).toLocaleString()}</small></div>`).join('');
+
+  const mineText = a.id in S.pending ? S.pending[a.id] : (S.mine[a.id] ? S.mine[a.id].text : '');
+  const savedAt = S.mine[a.id] ? 'Saved ' + new Date(S.mine[a.id].t).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+
+  $('main').innerHTML = `
+  <article class="record">
+    <div class="rec-head">
+      <div class="rec-nav">
+        <button class="btn small" id="prevBtn" ${pos <= 0 ? 'disabled' : ''}>Previous</button>
+        <button class="btn small" id="nextBtn" ${pos < 0 || pos >= vis.length - 1 ? 'disabled' : ''}>Next</button>
+        <span>${pos >= 0 ? `${pos + 1} of ${vis.length}` : ''}</span>
+      </div>
+      <h1>${esc(displayName(a))}</h1>
+      ${a.preferred && a.first && a.preferred !== a.first ? `<div class="legal">Legal first name: ${esc(a.first)}</div>` : ''}
+      ${link ? `<a class="slate" href="${esc(link)}" target="_blank" rel="noopener">Submit evaluation in Slate</a>`
+             : `<span class="slate off">Slate link not set up yet</span>`}
+      <div class="queue">Review queue: <b>${esc(queue.join(', ') || 'No one assigned')}</b></div>
+    </div>
+    <div class="body">
+      ${section('At a glance', factRows(a, AT_A_GLANCE) ? `<dl class="facts">${factRows(a, AT_A_GLANCE)}</dl>` : '')}
+      ${section('Education', edu)}
+      ${section('Faculty', faculty.length ? `<dl class="facts">${faculty.map(c => `<dt>${esc(c)}</dt><dd>${esc(f[c])}</dd>`).join('')}</dl>` : '')}
+      ${section('Statement of purpose', f['Statement of Purpose/Essay'] ? `<div class="prose">${prose(f['Statement of Purpose/Essay'])}</div>` : '')}
+      ${section('Thesis summary', f['Thesis summary'] ? `<div class="prose">${prose(f['Thesis summary'])}</div>` : '')}
+      ${section('References', refs ? `<div class="refs">${refs}</div>` : '')}
+      ${section('Other applications this cycle', f['Other fall 26 apps by program'] ? `<div style="white-space:pre-line">${esc(f['Other fall 26 apps by program'])}</div>` : '')}
+      ${section('Other details', extra.length ? `<dl class="facts">${extra.map(c => `<dt>${esc(c)}</dt><dd>${esc(f[c])}</dd>`).join('')}</dl>` : '')}
+      ${section('Identifiers', `<dl class="facts">${factRows(a, IDS)}</dl>`)}
+    </div>
+    <aside class="notes">
+      <div class="notes-card">
+        ${S.isAdmin ? `<h2>Reviewers’ notes</h2>
+        <p class="help">You’re in view-only mode. Choose a reviewer name to write notes.</p>
+        ${otherNotes || '<p class="help">No notes on this applicant yet.</p>'}` : `<h2>Your notes</h2>
+        <p class="help">Saved automatically under your name. All reviewers can see these notes. Your official evaluation goes in Slate.</p>
+        <textarea id="noteBox" aria-label="Your notes on ${esc(displayName(a))}">${esc(mineText)}</textarea>
+        <div class="save-state" id="saveState">${a.id in S.pending ? 'Not saved yet' : savedAt}</div>
+        ${otherNotes ? `<div class="others"><h3>Other reviewers’ notes</h3>${otherNotes}</div>` : ''}`}
+        <div class="kbd-hint">Press J or K to move to the next or previous applicant.</div>
+      </div>
+    </aside>
+  </article>`;
+
+  $('prevBtn').onclick = () => step(-1);
+  $('nextBtn').onclick = () => step(1);
+  const box = $('noteBox');
+  if (!box) return;
+  box.addEventListener('input', () => {
+    S.pending[a.id] = box.value;
+    setSaveState('Not saved yet');
+    clearTimeout(S.timer);
+    S.timer = setTimeout(() => saveNote(a.id), 1000);
+  });
+  box.addEventListener('blur', () => { clearTimeout(S.timer); saveNote(a.id); });
+}
+
+function select(id, pushHash) {
+  if (S.current && S.current in S.pending) { clearTimeout(S.timer); saveNote(S.current); }
+  const a = S.byId[id]; if (!a) return;
+  // Opening an applicant from the "other" group reveals that group.
+  if (!S.isAdmin && !a.queue.includes(S.rid) && !S.showOthers) { S.showOthers = true; sessionStorage.setItem('arc2-show-others:' + S.rid, '1'); }
+  S.current = id;
+  renderLists();
+  renderRecord(a);
+  $('main').scrollTop = 0;
+  if (pushHash) history.replaceState(null, '', '#app=' + encodeURIComponent(id));
+  const li = document.querySelector(`#lists button[data-id="${CSS.escape(id)}"]`);
+  if (li) li.scrollIntoView({ block: 'nearest' });
+}
+function step(d) {
+  const vis = orderedVisible();
+  const i = vis.findIndex(x => x.id === S.current);
+  const n = vis[i + d]; if (n) select(n.id, true);
+}
+document.addEventListener('keydown', e => {
+  if (!S.payload || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.key === 'j') step(1);
+  if (e.key === 'k') step(-1);
+});
+
+/* ---------- export ---------- */
+$('exportBtn').addEventListener('click', async () => {
+  await flushAll();
+  if (S.db) await loadNotes();
+  const source = S.all;
+  const rows = [['Reviewer', 'Applicant', 'Slate Application Ref ID', 'In this reviewer’s queue', 'Notes', 'Last saved']];
+  for (const [r, m] of Object.entries(source)) {
+    for (const [appId, n] of Object.entries(m)) {
+      const a = S.byId[appId];
+      rows.push([
+        S.reviewers[r] ? S.reviewers[r].name : r,
+        a ? displayName(a) : '(not in current applicant file)',
+        appId,
+        a ? (a.queue.includes(r) ? 'Yes' : 'No') : '',
+        n.text,
+        new Date(n.t).toLocaleString()
+      ]);
+    }
+  }
+  if (rows.length === 1) { alert('There are no saved notes to export yet.'); return; }
+  rows.splice(1, rows.length, ...rows.slice(1).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])));
+  const csv = '\uFEFF' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'admissions-round2-notes-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+})();
+</script>
+</body>
+</html>
