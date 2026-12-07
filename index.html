@@ -289,6 +289,8 @@ function showPicker() {
   $('pickList').innerHTML = S.payload.reviewers.map(r =>
     `<button data-rid="${esc(r.id)}">${esc(r.name)}<span>${r.count} assigned</span></button>`).join('') +
     `<button data-rid="${VIEW_ID}">View only<span>All applicants, no notes of your own</span></button>`;
+  if (!S.payload.reviewers.length) $('pickList').insertAdjacentHTML('afterbegin',
+    '<p class="msg bad" style="margin:0 0 8px">No reviewer names were found in this applicant file. It needs to be recreated on the setup page with the column that lists reviewer names.</p>');
   $('pickList').querySelectorAll('button').forEach(b => b.onclick = () => {
     localStorage.setItem('arc2-last-reviewer', b.dataset.rid);
     enter(b.dataset.rid);
@@ -456,6 +458,7 @@ window.addEventListener('beforeunload', e => {
 });
 
 /* ---------- applicant lists ---------- */
+const nameOf = r => (S.reviewers[r] && S.reviewers[r].name) || (S.payload.knownNames && S.payload.knownNames[r]) || r;
 const displayName = a => ((a.preferred || a.first) + ' ' + a.last).trim();
 function searchText(a) {
   return [a.first, a.preferred, a.last, a.f['Undergrad Institution (Most Recent) - Name'], a.f['All Schools Attended (Old to New)'],
@@ -521,8 +524,20 @@ function slateLink(a) {
   if (a.slateUrl) return a.slateUrl;
   const t = CFG.slateUrlTemplate || '';
   if (!t) return '';
-  return t.replace(/\{appRefId\}/g, encodeURIComponent(a.id))
-          .replace(/\{personRefId\}/g, encodeURIComponent(a.f['Slate Person Ref ID'] || ''));
+  // {appRefId}, {personRefId}, or {Any Column Name} from the spreadsheet.
+  const lookup = name => {
+    if (name === 'appRefId') return a.id;
+    if (name === 'personRefId') return a.f['Slate Person Ref ID'] || '';
+    const key = Object.keys(a.f).find(k => k.trim().toLowerCase() === name.trim().toLowerCase());
+    return key ? a.f[key] : null;
+  };
+  let missing = false;
+  const url = t.replace(/\{([^}]+)\}/g, (m, name) => {
+    const v = lookup(name);
+    if (!v) { missing = true; return ''; }
+    return encodeURIComponent(v);
+  });
+  return missing ? '' : url;
 }
 function factRows(a, cols) {
   return cols.filter(c => a.f[c]).map(c => `<dt>${esc(c)}</dt><dd>${esc(a.f[c])}</dd>`).join('');
@@ -558,7 +573,7 @@ function renderRecord(a) {
       ? `<dl class="facts" style="margin-top:12px">${factRows(a, SCHOOLS)}</dl>` : '');
 
   const otherNotes = Object.entries(S.all).filter(([r, m]) => r !== S.rid && m[a.id]).map(([r, m]) =>
-    `<div class="other-note"><b>${esc(S.reviewers[r] ? S.reviewers[r].name : r)}</b><div>${esc(m[a.id].text)}</div>
+    `<div class="other-note"><b>${esc(nameOf(r))}</b><div>${esc(m[a.id].text)}</div>
      <small>Saved ${new Date(m[a.id].t).toLocaleString()}</small></div>`).join('');
 
   const mineText = a.id in S.pending ? S.pending[a.id] : (S.mine[a.id] ? S.mine[a.id].text : '');
@@ -651,8 +666,8 @@ $('exportBtn').addEventListener('click', async () => {
     for (const [appId, n] of Object.entries(m)) {
       const a = S.byId[appId];
       rows.push([
-        S.reviewers[r] ? S.reviewers[r].name : r,
-        a ? displayName(a) : '(not in current applicant file)',
+        nameOf(r),
+        a ? displayName(a) : ((S.payload.formerApplicants && S.payload.formerApplicants[appId]) || 'Unknown applicant') + ' (not in current spreadsheet)',
         appId,
         a ? (a.queue.includes(r) ? 'Yes' : 'No') : '',
         n.text,

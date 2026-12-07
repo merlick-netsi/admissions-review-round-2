@@ -110,9 +110,10 @@
     const warnings = [];
     const col = {};
     for (const k of Object.keys(COL)) col[k] = findCol(headers, COL[k]);
+    if (meta.queueCol && headers.includes(meta.queueCol)) col.queue = meta.queueCol;
     const missing = ['id', 'first', 'last', 'queue'].filter(k => !col[k]);
     if (missing.length) {
-      const label = { id: 'Slate Application Ref ID', first: 'First', last: 'Last', queue: 'Queue Users' };
+      const label = { id: 'Slate Application Ref ID', first: 'First', last: 'Last', queue: 'Queue Users (or choose the reviewer column)' };
       throw new Error('The spreadsheet is missing these columns: ' + missing.map(k => label[k]).join(', '));
     }
     const reviewers = new Map();
@@ -127,7 +128,7 @@
       if (seen.has(id)) { warnings.push(`Slate Application Ref ID ${id} appears more than once; only the first row was kept.`); return; }
       seen.add(id);
       const queue = [];
-      clean(row[col.queue]).split(/[,;\n]/).map(s => s.trim()).filter(Boolean).forEach(name => {
+      clean(row[col.queue]).split(/[,;|/\n]|\s+and\s+|\s&\s/).map(s => s.trim()).filter(Boolean).forEach(name => {
         const rid = slug(name);
         if (!reviewers.has(rid)) reviewers.set(rid, { id: rid, name, count: 0 });
         reviewers.get(rid).count++;
