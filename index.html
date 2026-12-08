@@ -791,7 +791,10 @@ function renderRecord(a) {
   const [decCol, flagCol, r1Col, binCol, setByCol] = C.highlight;
   const decVal = val(a, decCol);
   const decKind = /deny|reject|decline/i.test(decVal) ? 'deny' : /accept|admit/i.test(decVal) ? 'accept' : decVal ? 'mid' : '';
-  const screenRows = factRows(a, [flagCol].filter(Boolean));
+  // Flags without any "[number] OCR" note (e.g. "16 OCR pages"); a flag left empty isn't shown.
+  const flagText = splitTop(val(a, flagCol).replace(/\b\d+\s*OCR\b(\s*pages?)?/gi, ''), [';', '\n'])
+    .map(x => x.replace(/^[\s,.-]+|[\s,.-]+$/g, '')).filter(Boolean).join('; ');
+  const screenRows = flagText ? `<dt>${esc(labelOf(flagCol))}</dt><dd>${esc(flagText)}</dd>` : '';
   const reportPart = facts(a, C.report);
   const r1 = val(a, r1Col);
   // Flag anyone who isn't in a Decision Review bin. (The bin itself isn't shown anywhere else.)
